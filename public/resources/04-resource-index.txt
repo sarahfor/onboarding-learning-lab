@@ -1,0 +1,27 @@
+SIMULATION ONLY | CURRENT SOURCE INDEX
+Approved resources
+Beacon IT Repair consultation | Updated 2 December 2026
+These are the only approved source links for this exercise. The Drive documents stand in for a consultancy's CRM and shared training library; they do not provide access to live systems.
+Current source files
+CRM snapshot - client BIR-026
+Current client context and intake notes, as of 1 December. The 30 November correction supersedes the earlier staff count. Owner estimates are not independently verified.
+Consultant Onboarding SOP v2.0
+Current policy, approved and effective 20 November. Controls assignment, preparation, first-note timing, review, and safe AI use.
+First-session note template
+Current practice template, approved 20 November. Use after a simulated conversation, not to invent outcomes before the meeting.
+Session Question Bank
+Industry-neutral questions across eight categories, updated 2 December. Select and adapt questions using documented client context. Questions are suggestions, not client facts.
+Access gaps
+No work-email login, chat-channel URL, production CRM login, meeting link, or client contact details are provided. Ask the intake coordinator to confirm access. Do not invent links, credentials, or contact information.
+Version control
+Superseded SOP v1.0 is excluded from this public pack. Do not use its self-assignment or five-business-day note rules. An upload or modification timestamp is not evidence of policy approval.
+
+PUBLIC PRACTICE COPY
+Approved files in this pack:
+01-crm-snapshot.txt
+02-onboarding-sop.txt
+03-session-note-template.txt
+04-resource-index.txt
+05-session-question-bank.txt
+These filenames replace private Drive links for this public exercise. No production-system access is provided.
+

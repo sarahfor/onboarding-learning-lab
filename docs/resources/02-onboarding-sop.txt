@@ -1,0 +1,18 @@
+SIMULATION ONLY | CURRENT GUIDANCE
+Consultant onboarding
+SOP v2.0 | Approved and effective 20 November 2026
+Fictional operating guidance for the training simulation. Owner: Onboarding manager M-01. Status: Current. Supersedes v1.0, effective 1 August 2026. An archive upload date does not make an older policy current.
+Before the first client session
+* The intake coordinator assigns the client to the appropriate consultant. Consultants do not self-assign cases.
+* Confirm the assignment and review the latest CRM snapshot, approved onboarding guidance, resource index, and Session Question Bank.
+* Separate client-reported estimates from verified observations. Record unanswered questions; do not fill gaps with assumptions.
+Access and approved resources
+The coordinator confirms access to work email, team chat, CRM, the training library, and shared resources. This simulation provides Google Drive source files only. There are no live CRM credentials, login links, or production accounts.
+If a required file or system is unavailable, flag it for the coordinator. Never request device passwords or paste confidential client material into an unapproved AI tool.
+During the session
+Confirm the client's objective, map the current process, and agree a manageable next step. Use suggested questions from the Session Question Bank as prompts, not as established client facts. Do not promise software implementation, procurement, or performance gains.
+After the session
+Submit the first session note to the CRM by the end of the next business day. Use the approved note template. A new consultant's first note must be reviewed by the onboarding manager before it is treated as the approved record.
+For this exercise, draft the note in a separate practice document only. No live CRM submission is part of the activity.
+AI-assisted preparation
+Use only approved source files. Cite filenames, links, and source dates; use approval status and effective version to resolve policy currency. Flag missing or contradictory facts for the manager. A human reviewer checks the brief before employee use.

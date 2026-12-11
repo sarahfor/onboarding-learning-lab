@@ -1,0 +1,41 @@
+SIMULATION SOURCE | VERSION 3.0 | 2 DECEMBER 2026
+Session Question Bank
+Industry-neutral questions for business and technology consultations. Use this bank with the client record and current onboarding guidance; it does not contain client facts.
+Select and adapt: Choose four to six questions that address the client’s stated goal and information gaps. Use relevant categories, not random selection. Keep questions open-ended and avoid asking for information already documented unless it needs confirmation.
+Goals and priorities
+* What would make this first conversation useful?
+* What is the most important issue or opportunity you want to work on?
+* What decision or change would you like this work to support?
+Business and customer context
+* What does the business provide, and who does it serve?
+* What do customers value most about working with you?
+* What has changed recently in demand, customer expectations, or the business?
+Current workflow
+* Walk me through a recent example, from the initial request to completion.
+* Which steps, if any, cause delays, repeated work, or inconsistent results?
+* What have you already tried, and what happened?
+People and handoffs
+* Who owns each step, and where does responsibility pass to someone else?
+* What information does the next person need to do their part?
+* How are missing information, exceptions, or unresolved issues handled?
+________________
+Tools, information, and access
+* Which tools or records does the team use, and which is the source of truth?
+* Where is information missing, duplicated, outdated, or difficult to find?
+* What access restrictions or sensitive information must we account for?
+Capacity and constraints
+* What time, staffing, budget, or skills are available for a small improvement?
+* Are there deadlines, busy periods, or commitments we need to work around?
+* What must stay unchanged while the team tests a new approach?
+Evidence and measures of success
+* How do you know how well the process works today?
+* Which figures are recorded, and which are estimates or still unknown?
+* What observable change would indicate improvement, and when could we check it?
+Next steps and ownership
+* What is the smallest useful next step we could agree on?
+* Who needs to approve it, carry it out, and review the result?
+* What information or follow-up is needed before that step can begin?
+Adaptation rules
+Use the client’s terminology only when it appears in the approved record. Keep unknown details as questions. Label the output “Suggested questions” and retain the category so a consultant can trace the selection.
+For example, “What information does the next person need?” can become “What information should the assigned consultant receive before the first meeting?” when that handoff is documented. Do not invent roles, systems, problems, or answers.
+This bank supplements, but does not override, the current Consultant Onboarding SOP. Follow its confidentiality, scope, and documentation requirements. Do not request credentials or unnecessary sensitive information. Synthetic training material; no real client data.
