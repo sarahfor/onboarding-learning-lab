@@ -4,7 +4,13 @@ A learner-facing companion to Sarah Forrest's 15-minute consultant-onboarding ac
 
 ## Use
 
-Follow the six steps, download the five-file source pack, and use an approved ChatGPT account to prepare a first-session brief. A review-only path is available without an AI account. The embedded 30-second video is a simulated interface, not proof of a working Drive or Salesforce integration.
+Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learning-lab/):
+
+- [Codex](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex. This uses the learner's own Codex access, not an embedded chatbot.
+- [ChatGPT](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup): unzip the separate source pack, add the five text files to a project and copy the instructions.
+- [Review only](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample with no AI account.
+
+In both assistant paths, a new consultant checks one fact and one gap before choosing either missing ticket details or customer status updates. The assistant drafts a brief under 250 words. Switch roles to verify the evidence and revise it. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
 
 ## Run and publish
 
@@ -16,13 +22,13 @@ pnpm dev --port 4173
 pnpm build
 ```
 
-GitHub Pages serves the committed `docs/` directory from `main`. Relative asset paths support project Pages URLs. Rebuild and commit `docs/` after changes.
+GitHub Pages serves the committed `docs/` directory from `main`. Both dev and build regenerate the static ZIP from `src/lesson.js` and the approved sources via `scripts/build-project.mjs`. The build checks that the bundled files match the site. Restart dev after changing the pack, and rebuild and commit `docs/` after changes.
 
 ## Privacy and safety
 
 - No analytics, backend, AI API calls, credentials, or real client records.
 - Only step completion and practice-path preference are stored in localStorage.
-- Drafts, review notes, and test plans remain in memory until downloaded or the page is reloaded.
+- Drafts, locally imported text, review notes, and test plans stay in browser memory until reset or reload. Downloads are separate copies. No file or chat sync is performed. Copying a prompt and sending it in another app is a separate user action.
 - Self-checks are not automated fact verification or manager approval.
 - Source files retain the fixed fictional case dates. The public pack replaces private Drive links with filenames and calls the question document `Session Question Bank` throughout.
 - The source pack excludes facilitator-only answer notes and the archived procedure. The separate self-check explains its own answers after submission.
@@ -31,10 +37,10 @@ The Google Fonts stylesheet requests DM Sans; system Arial is the fallback. Chat
 
 ## Testing
 
-`tests/smoke.mjs` uses Playwright. Set `PLAYWRIGHT_MODULE` to its installed module path and `BASE_URL` to the local or deployed URL. Test results and screenshots are ignored by Git.
+`tests/smoke.mjs` uses Playwright. Set `PLAYWRIGHT_MODULE` to its installed module path and `BASE_URL` to the local or deployed URL. Set `CHROME_CHANNEL=chrome` to use installed Chrome. Optionally set `PRACTICE_BRIEF` to the path of a synthetic Markdown draft for the local import test. Run `pnpm test`. Test results and screenshots are ignored by Git.
 
 ## Content provenance
 
 Adapted from Sarah's approved teaching activity, fictional Beacon IT Repair source pack, and simulated setup video. Original Drive files and decks are not changed by this site.
 
-Product setup reference: [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), checked 11 December 2026. Product interfaces and workspace access may vary.
+Product setup references: [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), [desktop app](https://learn.chatgpt.com/docs/app), and [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md). Product interfaces and workspace access may vary.

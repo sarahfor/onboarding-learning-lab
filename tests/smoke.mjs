@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { unzipSync } from 'fflate';
+import { sources } from '../src/sources.js';
+import { projectName, briefPath, opener, projectFile, instructions } from '../src/lesson.js';
 
 const modulePath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -11,6 +12,7 @@ await fs.mkdir('test-results', { recursive: true });
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {}) });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
 const page = await context.newPage();
+page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const routes = ['briefing', 'demo', 'setup', 'draft', 'review', 'transfer'];
@@ -36,6 +38,26 @@ try {
   await page.locator('video').evaluate(v => v.pause());
 
   await page.goto(`${base}#setup`);
+  assert.equal(await page.locator('[data-mode="codex"]').getAttribute('aria-pressed'), 'true');
+  const projectDownload = page.waitForEvent('download');
+  await page.locator('[data-project-download]').click();
+  const project = await projectDownload;
+  assert.equal(project.suggestedFilename(), projectFile);
+  const bytes = await fs.readFile(await project.path());
+  const files = unzipSync(bytes);
+  const read = file => new TextDecoder().decode(files[`${projectName}/${file}`]);
+  assert.equal(Object.keys(files).length, 8);
+  assert.ok(read('AGENTS.md').includes(instructions));
+  assert.ok(read('Start Here.txt').includes(opener));
+  assert.match(read(briefPath), /Draft for manager review/);
+  for (const source of sources) {
+    const path = `${source.id === 'crm' ? 'Client Records' : 'Approved Resources'}/${source.file}`;
+    assert.ok(read('AGENTS.md').includes(path));
+    assert.equal(read(path).trim(), source.content.trim());
+  }
+  for (const data of Object.values(files)) assert.doesNotMatch(new TextDecoder().decode(data), /docs\.google\.com|sarahfor@|password\s*:/i);
+  await page.locator('[data-mode="chatgpt"]').click();
+  await page.screenshot({ path: 'test-results/chatgpt-setup.png', fullPage: true });
   await page.locator('[data-prompt="instructions"]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Keep it under 250 words/);
   const downloadEvent = page.waitForEvent('download');
@@ -46,6 +68,7 @@ try {
   assert.ok(Object.keys(zip).includes('05-session-question-bank.txt'));
   for (const bytes of Object.values(zip)) assert.doesNotMatch(new TextDecoder().decode(bytes), /docs\.google\.com|sarahfor@|password\s*:/i);
 
+  await page.locator('.help summary').first().click();
   await page.locator('.source-row[data-source="crm"]').click();
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), true);
   assert.match(await page.locator('.source-content').textContent(), /Team: 8 staff/);
@@ -54,6 +77,42 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), false);
 
+  await page.locator('a[href="#draft"].step-link').click();
+  await page.locator('[data-prompt="opener"]').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), opener);
+  await page.locator('[data-prompt="draft"]').click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /project chat/);
+  await page.locator('[data-mode="codex"]').click();
+  await page.locator('[data-focus="updates"]').click();
+  await page.locator('[data-prompt="draft"]').click();
+  const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(draftPrompt, /customer status updates/);
+  assert.ok(draftPrompt.includes(briefPath));
+  assert.equal(await page.locator('[data-prompt-preview="draft"]').textContent(), draftPrompt);
+  await page.locator('a.step-link[href="#review"]').click();
+  const fileChooser = page.waitForEvent('filechooser');
+  await page.locator('[data-action="load-file"]').click();
+  const sample = { name: 'First-Session Brief.md', mimeType: 'text/markdown', buffer: Buffer.from('A verified claim. <b>practice</b>') };
+  await (await fileChooser).setFiles(process.env.PRACTICE_BRIEF || sample);
+  await page.waitForFunction(() => document.querySelector('#draft-text').value.length > 0);
+  const loaded = await page.locator('#draft-text').inputValue();
+  assert.equal(loaded, process.env.PRACTICE_BRIEF ? await fs.readFile(process.env.PRACTICE_BRIEF, 'utf8') : sample.buffer.toString());
+  await page.locator('#brief-file').setInputFiles({ ...sample, name: 'wrong.zip' });
+  assert.match(await page.locator('#toast').textContent(), /Markdown or text/);
+  assert.equal(await page.locator('#draft-text').inputValue(), loaded);
+  await page.locator('#review-notes').fill('Use 8 staff; label weekly volume as an estimate.');
+  await page.locator('[data-prompt="revise"]').click();
+  const revision = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(revision.includes(briefPath));
+  assert.match(revision, /Use 8 staff/);
+  assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), revision);
+  await page.locator('[data-mode="review"]').click();
+  assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
+  assert.equal(await page.locator('[data-prompt]').count(), 0);
+  await page.locator('[data-mode="codex"]').click();
+  assert.equal(await page.locator('#draft-text').inputValue(), loaded);
+  assert.match(await page.locator('#review-notes').inputValue(), /Use 8 staff/);
+
   await page.goto(`${base}#briefing`);
   await page.locator('[data-mode="review"]').click();
   await page.locator('#complete-step').check();
@@ -61,13 +120,12 @@ try {
   assert.equal(await page.locator('[data-mode="review"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#complete-step').isChecked(), true);
   await page.goto(`${base}#draft`);
-  await page.locator('[data-action="sample"]').click();
-  await page.waitForURL('**/#review');
+  await page.getByRole('link', { name: 'Edit the practice draft' }).click();
+  await page.waitForURL(url => url.hash === '#review');
   assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
   await page.locator('#draft-text').fill('Verified practice content.');
   await page.locator('#review-notes').fill('Use 8 staff; label weekly volume as an estimate.');
-  await page.locator('[data-prompt="revise"]').click();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Use 8 staff/);
+  await page.locator('details.quiz summary').click();
   const values = ['supported', 'correction', 'correction', 'missing', 'supported'];
   for (const [i, value] of values.entries()) await page.locator(`input[name="claim-${i}"][value="${value}"]`).check();
   await page.locator('[data-action="check-answers"]').click();
@@ -91,14 +149,15 @@ try {
   const planDownload = page.waitForEvent('download');
   await page.locator('[data-action="export-plan"]').click();
   assert.match(await fs.readFile(await (await planDownload).path(), 'utf8'), /Manager checks factual accuracy/);
-  await page.locator('[data-action="reset"]').click();
+  await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#cancel-reset').click();
   assert.equal(await page.locator('#plan-task').inputValue(), 'Prepare a client meeting');
-  await page.locator('[data-action="reset"]').click();
+  await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#confirm-reset').click();
-  await page.waitForURL('**/#briefing');
+  await page.waitForURL(url => url.hash === '' || url.hash === '#briefing');
   assert.equal(await page.locator('#complete-step').isChecked(), false);
 
+  await page.reload();
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of routes) {
     await page.goto(`${base}#${route}`);
@@ -109,8 +168,19 @@ try {
   await checkOverflow();
   await page.screenshot({ path: 'test-results/mobile-sources.png', fullPage: true });
   await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const mode of ['codex', 'chatgpt', 'review']) {
+    await page.goto(`${base}?path=${mode}#setup`);
+    await page.locator('h1').waitFor();
+    assert.equal(await page.locator(`[data-mode="${mode}"]`).getAttribute('aria-pressed'), 'true');
+    for (const route of ['setup','draft','review']) {
+      await page.locator(`.step-link[href="#${route}"]`).click();
+      await page.locator(`.step-link[href="#${route}"].active`).waitFor();
+      await checkOverflow();
+    }
+  }
   assert.deepEqual(errors, []);
-  console.log('PASS: six routes, mobile layouts, clipboard, video playback, ZIP, source dialog, review exercise, exports, persistence, reset, and privacy checks.');
+  console.log('PASS: six steps, three paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, video, quiz, exports, progress, reset and privacy.');
 } finally {
   await browser.close();
 }

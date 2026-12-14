@@ -4,7 +4,7 @@ CRM snapshot BIR-026 | As of 1 December 2026
 This is a fabricated consulting client record for an onboarding exercise. No company, person, appointment, or operational figure in this record is real.
 Client and assignment
 Industry: Computer and small-business IT repair. Service area: Boston, Massachusetts (fictional; no street address supplied).
-Services: Laptop and desktop diagnostics, repairs, and small-office technology support. 
+Services: Laptop and desktop diagnostics, repairs, and small-office technology support.
 Team: 8 staff, comprising 1 owner, 2 front-desk staff, and 5 technicians.
 Case status: Assigned; first consultation not yet held. Intake coordinator: IC-02. Assigned consultant: C-07. Onboarding manager: M-01. These are synthetic role identifiers, not real contacts.
 First consultation: 3 December 2026, 10:00 a.m. Eastern, 45 minutes. Meeting link: Not supplied. Objective: Map the intake-to-ticket handoff and identify one manageable process improvement.
