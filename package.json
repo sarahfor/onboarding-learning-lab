@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/build-project.mjs && vite --host 127.0.0.1",
-    "build": "node scripts/build-project.mjs && vite build --base=./ --outDir docs",
+    "build": "node scripts/build-project.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node tests/smoke.mjs"
   },

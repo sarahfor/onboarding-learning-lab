@@ -4,6 +4,8 @@ A learner-facing companion to Sarah Forrest's 15-minute consultant-onboarding ac
 
 ## Use
 
+For local practice, open `index.html` directly. It opens the built lesson in `docs/` without a server. Run `pnpm build` after editing the source to refresh that copy.
+
 Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learning-lab/):
 
 - [Codex](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex. This uses the learner's own Codex access, not an embedded chatbot.

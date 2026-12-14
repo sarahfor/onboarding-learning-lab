@@ -18,6 +18,28 @@ page.on('pageerror', e => errors.push(e.message));
 const routes = ['briefing', 'demo', 'setup', 'draft', 'review', 'transfer'];
 const checkOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow');
 try {
+  // Test the same entry point as double-clicking the file, including the old skip-link URL.
+  const local = await browser.newPage({ offline: true });
+  local.setDefaultTimeout(5000);
+  local.on('pageerror', e => errors.push(e.message));
+  for (const path of ['../index.html', '../index.html#main']) {
+    await local.goto(new URL(path, import.meta.url).href, { waitUntil: 'commit' });
+    await local.locator('.step-link[href="#briefing"][aria-current="step"]').waitFor();
+    assert.equal(new URL(local.url()).protocol, 'file:');
+    assert.equal(await local.locator('h1').innerText(), 'Work with an onboarding assistant');
+    const skip = local.locator('.skip-link');
+    const box = await skip.boundingBox();
+    assert.ok(box.y + box.height <= 0, 'Skip link should be offscreen until focused');
+    await local.keyboard.press('Tab');
+    assert.ok(await skip.evaluate(el => el === document.activeElement && el.getBoundingClientRect().top >= 0));
+    await local.keyboard.press('Enter');
+    assert.equal(await local.evaluate(() => document.activeElement.id), 'main');
+  }
+  await local.goto(new URL('../index.html?path=chatgpt#setup', import.meta.url).href, { waitUntil: 'commit' });
+  await local.locator('.step-link[href="#setup"].active').waitFor();
+  assert.equal(await local.locator('[data-mode="chatgpt"]').getAttribute('aria-pressed'), 'true');
+  await local.close();
+
   for (const route of routes) {
     await page.goto(`${base}#${route}`);
     await page.locator('h1').waitFor();
