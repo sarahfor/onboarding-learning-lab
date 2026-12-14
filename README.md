@@ -8,11 +8,12 @@ For local practice, open `index.html` directly. It opens the built lesson in `do
 
 Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learning-lab/):
 
-- [Codex](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex. This uses the learner's own Codex access, not an embedded chatbot.
-- [ChatGPT](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup): unzip the separate source pack, add the five text files to a project and copy the instructions.
-- [Review only](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample with no AI account.
+- [ChatGPT project](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup) (default): unzip the source pack, add the five text files to a project and adapt the instructions.
+- [Single ChatGPT chat](https://sarahfor.github.io/onboarding-learning-lab/?path=chat#draft): copy the first prompt with all five fictional sources into a fresh chat. No project or upload needed.
+- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample.
+- [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-In both assistant paths, a new consultant checks one fact and one gap before choosing either missing ticket details or customer status updates. The assistant drafts a brief under 250 words. Switch roles to verify the evidence and revise it. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
+With ChatGPT or Codex, check one fact and one gap before choosing either missing ticket details or customer status updates. The assistant drafts a brief under 250 words. Switch roles to check the two staff counts in the CRM and revise the brief. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
 
 ## Run and publish
 
@@ -29,7 +30,7 @@ GitHub Pages serves the committed `docs/` directory from `main`. Both dev and bu
 ## Privacy and safety
 
 - No analytics, backend, AI API calls, credentials, or real client records.
-- Only step completion and practice-path preference are stored in localStorage.
+- Only step completion is saved to localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
 - Drafts, locally imported text, review notes, and test plans stay in browser memory until reset or reload. Downloads are separate copies. No file or chat sync is performed. Copying a prompt and sending it in another app is a separate user action.
 - Self-checks are not automated fact verification or manager approval.
 - Source files retain the fixed fictional case dates. The public pack replaces private Drive links with filenames and calls the question document `Session Question Bank` throughout.

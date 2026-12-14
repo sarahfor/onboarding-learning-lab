@@ -19,7 +19,7 @@ export const opener = `I'm a new consultant preparing for my first meeting with 
 export function draftPrompt(mode, focus) {
   const destination = mode === 'codex'
     ? `Use the blank template in "${briefPath}". Save the draft there and show it in this chat. Leave the source files unchanged.`
-    : 'Show the draft here in our project chat.';
+    : mode === 'chat' ? 'Show the draft here in this chat.' : 'Show the draft here in our project chat.';
   return `Focus on ${focuses[focus].toLowerCase()}. Draft a one-page brief for consultant C-07's first meeting with Beacon IT Repair.
 
 Include client context, four suggested questions with their categories, approved resources and first-note requirements. Cite filenames and dates or versions, label estimates and flag gaps for the manager. Keep the brief under 250 words.

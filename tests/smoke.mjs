@@ -12,6 +12,7 @@ await fs.mkdir('test-results', { recursive: true });
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {}) });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
 const page = await context.newPage();
+const modePicker = page.locator('#practice-path');
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
@@ -26,7 +27,8 @@ try {
     await local.goto(new URL(path, import.meta.url).href, { waitUntil: 'commit' });
     await local.locator('.step-link[href="#briefing"][aria-current="step"]').waitFor();
     assert.equal(new URL(local.url()).protocol, 'file:');
-    assert.equal(await local.locator('h1').innerText(), 'Work with an onboarding assistant');
+    assert.equal(await local.locator('h1').innerText(), 'Build a first-meeting brief');
+    assert.equal(await local.locator('#practice-path').inputValue(), 'chatgpt');
     const skip = local.locator('.skip-link');
     const box = await skip.boundingBox();
     assert.ok(box.y + box.height <= 0, 'Skip link should be offscreen until focused');
@@ -37,8 +39,24 @@ try {
   }
   await local.goto(new URL('../index.html?path=chatgpt#setup', import.meta.url).href, { waitUntil: 'commit' });
   await local.locator('.step-link[href="#setup"].active').waitFor();
-  assert.equal(await local.locator('[data-mode="chatgpt"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await local.locator('#practice-path').inputValue(), 'chatgpt');
   await local.close();
+
+  await page.goto(`${base}?path=codex`);
+  await page.evaluate(() => localStorage.setItem('common-ground-learning-v1', JSON.stringify({ completed: ['demo'], mode: 'codex' })));
+  await page.goto(base);
+  assert.equal(await modePicker.inputValue(), 'chatgpt');
+  assert.equal(await page.locator('[data-project-download]').count(), 0);
+  assert.match(await page.locator('#progress-label').innerText(), /1 of 6/);
+  await page.locator('.start-band [data-action="watch"]').click();
+  await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
+  await page.goBack();
+  await page.getByRole('button', { name: 'Practice without an account' }).click();
+  assert.equal(await modePicker.inputValue(), 'review');
+  await page.getByRole('link', { name: 'Edit the practice draft' }).click();
+  await page.getByRole('button', { name: 'Open CRM record' }).click();
+  assert.match(await page.locator('.source-content').textContent(), /6 staff[\s\S]*corrected staffing to 8/);
+  await page.keyboard.press('Escape');
 
   for (const route of routes) {
     await page.goto(`${base}#${route}`);
@@ -59,8 +77,10 @@ try {
   assert.ok(await page.locator('video').evaluate(v => v.currentTime > 0));
   await page.locator('video').evaluate(v => v.pause());
 
-  await page.goto(`${base}#setup`);
-  assert.equal(await page.locator('[data-mode="codex"]').getAttribute('aria-pressed'), 'true');
+  await page.goto(`${base}#transfer`);
+  await page.getByRole('button', { name: 'Set up the Codex exercise' }).click();
+  assert.equal(await modePicker.inputValue(), 'codex');
+  assert.equal(new URL(page.url()).hash, '#setup');
   const projectDownload = page.waitForEvent('download');
   await page.locator('[data-project-download]').click();
   const project = await projectDownload;
@@ -78,7 +98,7 @@ try {
     assert.equal(read(path).trim(), source.content.trim());
   }
   for (const data of Object.values(files)) assert.doesNotMatch(new TextDecoder().decode(data), /docs\.google\.com|sarahfor@|password\s*:/i);
-  await page.locator('[data-mode="chatgpt"]').click();
+  await modePicker.selectOption('chatgpt');
   await page.screenshot({ path: 'test-results/chatgpt-setup.png', fullPage: true });
   await page.locator('[data-prompt="instructions"]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Keep it under 250 words/);
@@ -104,7 +124,17 @@ try {
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), opener);
   await page.locator('[data-prompt="draft"]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /project chat/);
-  await page.locator('[data-mode="codex"]').click();
+  await page.locator('a.step-link[href="#setup"]').click();
+  await page.locator('[data-mode="chat"]').click();
+  await page.getByRole('link', { name: 'Go to the first prompt' }).click();
+  await page.locator('[data-prompt="opener"]').click();
+  const starter = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(starter.startsWith(instructions) && starter.endsWith(opener));
+  for (const source of sources) assert.ok(starter.includes(source.content.trim()));
+  await page.locator('[data-prompt="draft"]').click();
+  const plainChat = await page.evaluate(() => navigator.clipboard.readText());
+  assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
+  await modePicker.selectOption('codex');
   await page.locator('[data-focus="updates"]').click();
   await page.locator('[data-prompt="draft"]').click();
   const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
@@ -128,20 +158,20 @@ try {
   assert.ok(revision.includes(briefPath));
   assert.match(revision, /Use 8 staff/);
   assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), revision);
-  await page.locator('[data-mode="review"]').click();
+  await modePicker.selectOption('review');
   assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
   assert.equal(await page.locator('[data-prompt]').count(), 0);
-  await page.locator('[data-mode="codex"]').click();
+  await modePicker.selectOption('codex');
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
   assert.match(await page.locator('#review-notes').inputValue(), /Use 8 staff/);
 
   await page.goto(`${base}#briefing`);
-  await page.locator('[data-mode="review"]').click();
+  await modePicker.selectOption('review');
   await page.locator('#complete-step').check();
   await page.reload();
-  assert.equal(await page.locator('[data-mode="review"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await modePicker.inputValue(), 'review');
   assert.equal(await page.locator('#complete-step').isChecked(), true);
-  await page.goto(`${base}#draft`);
+  await page.locator('a.step-link[href="#draft"]').click();
   await page.getByRole('link', { name: 'Edit the practice draft' }).click();
   await page.waitForURL(url => url.hash === '#review');
   assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
@@ -177,6 +207,7 @@ try {
   await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#confirm-reset').click();
   await page.waitForURL(url => url.hash === '' || url.hash === '#briefing');
+  assert.equal(await modePicker.inputValue(), 'chatgpt');
   assert.equal(await page.locator('#complete-step').isChecked(), false);
 
   await page.reload();
@@ -191,10 +222,10 @@ try {
   await page.screenshot({ path: 'test-results/mobile-sources.png', fullPage: true });
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const mode of ['codex', 'chatgpt', 'review']) {
+  for (const mode of ['chatgpt', 'chat', 'review', 'codex']) {
     await page.goto(`${base}?path=${mode}#setup`);
     await page.locator('h1').waitFor();
-    assert.equal(await page.locator(`[data-mode="${mode}"]`).getAttribute('aria-pressed'), 'true');
+    assert.equal(await modePicker.inputValue(), mode);
     for (const route of ['setup','draft','review']) {
       await page.locator(`.step-link[href="#${route}"]`).click();
       await page.locator(`.step-link[href="#${route}"].active`).waitFor();
@@ -202,7 +233,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: six steps, three paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, video, quiz, exports, progress, reset and privacy.');
+  console.log('PASS: six steps, four paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, video, quiz, exports, progress, reset and privacy.');
 } finally {
   await browser.close();
 }

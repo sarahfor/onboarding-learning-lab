@@ -83,11 +83,15 @@ main { padding: 32px 56px 0; width: 100%; max-width: 1120px; margin: 0 auto; min
 .step-bar, .start-band, .import-row { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
 .step-bar { flex-wrap: wrap; margin-bottom: 22px; }
 .step-bar .eyebrow { margin: 0; font-size: 12px; }
-.path-switch, .focus-options { display: inline-flex; align-items: stretch; background: var(--wash); padding: 4px; gap: 2px; border-radius: 8px; border: 1px solid var(--line); }
-.path-switch button, .focus-options button { padding: 8px 14px; min-height: 36px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 500; line-height: 1.3; color: #44546a; background: transparent; border-radius: 5px; }
-.path-switch button:hover, .focus-options button:hover { color: #133eaf; background: #e6edff; }
-.path-switch button[aria-pressed=true], .focus-options button[aria-pressed=true] { color: #1646cf; background: white; border-color: #bdd0ff; box-shadow: 0 1px 3px #13275012; }
-.path-switch svg { width: 16px; height: 16px; }
+.path-switch { position: relative; display: inline-flex; align-items: center; color: var(--blue); }
+.path-switch select { appearance: none; font: inherit; font-weight: 500; font-size: 14px; color: var(--ink); background: white; border: 1px solid #cfd9e9; border-radius: 6px; padding: 8px 35px 8px 36px; min-height: 40px; cursor: pointer; }
+.path-switch select:hover { border-color: #9db8fb; background: var(--wash); }
+.path-switch svg { position: absolute; left: 12px; pointer-events: none; width: 16px; height: 16px; }
+.path-switch svg:last-child { left: auto; right: 11px; color: var(--muted); }
+.focus-options { display: inline-flex; align-items: stretch; background: var(--wash); padding: 4px; gap: 2px; border-radius: 8px; border: 1px solid var(--line); }
+.focus-options button { padding: 8px 14px; min-height: 36px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 500; line-height: 1.3; color: #44546a; background: transparent; border-radius: 5px; }
+.focus-options button:hover { color: #133eaf; background: #e6edff; }
+.focus-options button[aria-pressed=true] { color: #1646cf; background: white; border-color: #bdd0ff; box-shadow: 0 1px 3px #13275012; }
 .mobile-reset { display: none; }
 .start-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
 .start-actions .text-link { font-size: 13px; font-weight: 500; }
@@ -134,6 +138,10 @@ figcaption { font-size: 12px; color: var(--muted); margin-top: 12px; }
 .prompt-heading > span { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--ink); }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 14px; line-height: 1.7; }
 .prompt-block pre { margin: 0; padding: 23px; }
+.prompt-block p { font-size: 15px; margin: 18px; }
+.prompt-block details { padding: 0 18px 16px; font-size: 14px; }
+.prompt-block summary { color: var(--blue); cursor: pointer; }
+.prompt-block details pre { max-height: 300px; overflow: auto; background: white; margin-top: 12px; }
 .notice { border-left: 2px solid #a3b6da; background: var(--wash); padding: 20px 23px; margin: 24px 0; font-size: 14px; }
 .notice p { margin: 5px 0 14px; }
 .help { border-bottom: 1px solid var(--line); padding: 15px 0; }
@@ -210,9 +218,8 @@ dialog::backdrop { background: #16263a75; }
 }
 @media (max-width: 560px) {
   .step-bar { align-items: stretch; flex-direction: column-reverse; }
-  .path-switch { display: grid; grid-template-columns: 1fr 1fr 1.2fr; }
-  .path-switch button, .focus-options button { font-size: 13px; min-height: 40px; padding: 5px 6px; }
-  .path-switch svg { display: none; }
+  .path-switch select { width: 100%; }
+  .focus-options button { font-size: 13px; min-height: 40px; padding: 5px 6px; }
   .focus-options { display: grid; grid-template-columns: 1fr 1fr; }
   .start-band { padding: 19px; margin-top: 24px; }
   .start-band .button, .start-actions { width: 100%; }
