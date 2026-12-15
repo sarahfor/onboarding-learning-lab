@@ -70,6 +70,8 @@ try {
     await checkOverflow();
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('video, [href="#demo"], [data-action="watch"], .demo-preview').count(), 0);
+    assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
+    assert.equal(await page.locator('[data-prompt-preview]:visible').count(), 0);
     await page.screenshot({ path: `test-results/desktop-${route}.png`, fullPage: true });
   }
   await page.goto(`${base}#demo`);
@@ -77,6 +79,7 @@ try {
   assert.equal(await page.locator('video').count(), 0);
 
   await page.goto(`${base}#transfer`);
+  await page.getByText('Optional: try Codex', {exact: true}).click();
   await page.getByRole('button', { name: 'Set up the Codex exercise' }).click();
   assert.equal(await modePicker.inputValue(), 'codex');
   assert.equal(new URL(page.url()).hash, '#setup');
@@ -107,6 +110,7 @@ try {
   await page.locator('[data-prompt="instructions"]').click();
   const reusable = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(reusable.includes(rule));
+  await page.getByText('View instructions', {exact: true}).click();
   assert.equal(await page.locator('[data-prompt-preview="instructions"]').innerText(), reusable);
   const downloadEvent = page.waitForEvent('download');
   await page.locator('[data-action="download-pack"]').first().click();
@@ -184,7 +188,7 @@ try {
   assert.ok(!await page.evaluate(t => JSON.stringify(localStorage).includes(t), improved));
   await page.locator('a.step-link[href="#setup"]').click();
   await modePicker.selectOption('chatgpt');
-  assert.equal(await page.locator('[data-prompt-preview="instructions"]').innerText(), resource);
+  assert.equal(await page.locator('[data-prompt-preview="instructions"]').textContent(), resource);
 
   await page.goto(`${base}#briefing`);
   await modePicker.selectOption('review');
@@ -216,6 +220,8 @@ try {
   assert.equal(await page.locator('#word-count').evaluate(e => e.classList.contains('over-limit')), true);
 
   await page.goto(`${base}#transfer`);
+  assert.equal(await page.locator('#plan-task').isVisible(), false);
+  await page.getByText('Optional: plan another test', {exact: true}).click();
   await page.locator('#plan-task').fill('Prepare a client meeting');
   await page.locator('#plan-sources').fill('Current approved procedure');
   await page.locator('#plan-reviewer').fill('Manager checks factual accuracy');
@@ -240,7 +246,7 @@ try {
   }
   await page.locator('.header-actions [data-action="resources"]').click();
   await checkOverflow();
-  await page.screenshot({ path: 'test-results/mobile-sources.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/mobile-source-dialog.png', fullPage: true });
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 320, height: 700 });
   for (const mode of ['chatgpt', 'chat', 'review', 'codex']) {
@@ -250,6 +256,7 @@ try {
     for (const route of ['setup','draft','review']) {
       await page.locator(`.step-link[href="#${route}"]`).click();
       await page.locator(`.step-link[href="#${route}"].active`).waitFor();
+      assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
       await checkOverflow();
     }
   }
