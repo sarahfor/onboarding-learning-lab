@@ -1,19 +1,20 @@
-Beacon IT Repair | Approved files
-Practice case BIR-026 | Updated 2 December 2026
+Common Ground Consulting | Approved files
+Team resource index | Updated 2 December 2026
 
 Replace for each client
-- 01-crm-snapshot.txt: Client facts, corrections and estimates.
-- 02-resource-index.txt: This list of approved files for Beacon.
+- 01-crm-snapshot.txt: Use the assigned client’s latest approved record.
 
 Reuse across clients
+- 02-resource-index.txt: Use this index to check which files are approved.
 - 03-session-question-bank.txt: Choose four questions to adapt.
 - 04-onboarding-sop.txt: Check the rules for the first meeting.
 - 05-session-note-template.txt: Record outcomes after the meeting.
 
 Check the versions
-- Use the 30 November staffing correction. Owner estimates remain unverified.
-- Use SOP v2.0, approved 20 November. Ignore v1.0, even if uploaded later.
+- Question bank: v3.0, updated 2 December.
+- Procedure and note template: v2.0, approved 20 November.
+- Check approval dates, not upload dates. Do not use SOP v1.0.
 
 Missing access
-- Ask intake coordinator IC-02 for the meeting link or any missing files.
+- Ask the intake coordinator for missing files or meeting access.
 - Cite these filenames. No live links, logins or contact details are provided.

@@ -69,7 +69,11 @@ try {
     await page.keyboard.press('Escape');
   }
   await page.getByText('Check your answer', { exact: true }).click();
-  assert.match(await page.locator('.help[open]').innerText(), /03, 04, 05[\s\S]+01, 02/);
+  assert.match(await page.locator('.help[open]').innerText(), /Keep: approved resource index.*02, 03, 04, 05[\s\S]+Replace: the CRM snapshot \(01\)/);
+  for (const file of sources.slice(1)) {
+    assert.doesNotMatch(file.content, /Beacon|BIR-026|IC-02|C-07|30 November|8 staff|40 work orders/i);
+  }
+  assert.match(instructions, /only the assigned client's CRM snapshot for client facts/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(await modePicker.inputValue(), 'review');

@@ -6,7 +6,7 @@ export const focuses = {
   updates: 'Customer status updates',
 };
 
-export const instructions = `Help a new consultant prepare for a first client meeting without needing a manager to walk them through each step. Use the approved procedure, note template and Session Question Bank. Use only the assigned client's record and resource index for case details. If a required source is missing, stop and ask for it.
+export const instructions = `Help a new consultant prepare for a first client meeting independently. Check the team's approved resource index for the current procedure, note template and Session Question Bank. Use only the assigned client's CRM snapshot for client facts. If a required source is missing, stop and ask for it.
 
 First, cite one fact and flag one gap. Ask what the consultant wants to focus on. Wait for their answer before drafting.
 

@@ -139,11 +139,11 @@ function briefing() {
     </section>`;
 }
 function reviewSources() {
-  return `<p class="lead">A new client is assigned. Which files change?</p>
+  return `<p class="lead">A new client is assigned. Which file changes?</p>
     ${sourceList()}
     <details class="help"><summary>Check your answer</summary>
-      <p><strong>Keep:</strong> question bank, procedure and note template (03, 04, 05).</p>
-      <p><strong>Replace:</strong> client record and resource index (01, 02).</p>
+      <p><strong>Keep:</strong> approved resource index, question bank, procedure and note template (02, 03, 04, 05).</p>
+      <p><strong>Replace:</strong> the CRM snapshot (01) for each new client.</p>
     </details>`;
 }
 function setup() {
@@ -162,7 +162,7 @@ function setup() {
     </section>
     <section class="section">
       <div class="section-heading"><h2>2. Add the practice files</h2>${button('download-pack', 'Download five sources', 'download', 'primary')}</div>
-      <p>Unzip and upload the team files (03, 04, 05) and Beacon’s test files (01, 02).</p>
+      <p>Unzip and upload the four team files (02, 03, 04, 05) and Beacon’s CRM snapshot (01).</p>
       ${fileSection}
     </section>
     <section class="section"><h2>3. Add your guidance</h2>
@@ -235,7 +235,7 @@ function transfer() {
     <div class="callout"><h2>Update your guidance</h2>
       ${ruleField('Revise one instruction. Leave out client details.')}
       <div class="actions">${button('export-instructions', 'Download instructions', 'download', 'primary')}${button('copy-prompt', 'Copy instructions', 'copy', 'secondary', 'data-prompt="instructions"')}</div>
-      <p class="fine">${state.mode === 'chatgpt' ? 'Save in Project settings. ' : ''}Reuse only the instructions and team files (03, 04, 05).</p>
+      <p class="fine">${state.mode === 'chatgpt' ? 'Save in Project settings. ' : ''}Reuse the instructions and files 02–05. For a new client, start with a clean copy and add only their CRM snapshot (01).</p>
     </div>
     <details class="help"><summary>Optional: plan another test</summary>
       <label class="field-label" for="plan-task">Task</label><input id="plan-task" data-plan="task" value="${escape(state.plan.task)}" placeholder="Choose another onboarding task.">
