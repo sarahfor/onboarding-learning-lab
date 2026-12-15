@@ -282,11 +282,21 @@ function updateCount() {
   el.textContent = `${count} words · target: fewer than 250`;
   el.classList.toggle('over-limit', count >= 250);
 }
+function sourceView(source) {
+  if (!source.sections) return `<p class="source-version">${escape(source.version)} · ${escape(source.file)}</p><pre>${escape(source.content)}</pre>`;
+  return `<article class="crm-record">
+    <h3>${escape(source.heading)}</h3>
+    <p class="source-version">${escape(source.record)} · ${escape(source.file)}</p>
+    ${source.sections.map(([heading, items]) => `<h4>${escape(heading)}</h4>
+      <ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`).join('')}
+  </article>`;
+}
+
 let modalSource = 'crm';
 function openSources(id = modalSource) {
   const source = sources.find(s => s.id === id) || sources[0]; modalSource = source.id;
   const dialog = document.querySelector('#source-dialog');
-  dialog.innerHTML = `<div class="dialog-header"><div><span class="eyebrow">APPROVED PRACTICE MATERIAL</span><h2 id="source-dialog-title">${escape(source.title)}</h2></div><button class="icon-button" data-action="close-sources" title="Close sources" aria-label="Close sources">${icon('x')}</button></div><div class="source-dialog-grid"><nav aria-label="Source files">${sources.map(s => `<button data-action="source" data-source="${s.id}" ${s.id === source.id ? 'aria-current="true"' : ''}>${icon('file-text')}${escape(s.title)}</button>`).join('')}</nav><div class="source-content"><p class="source-version">${escape(source.version)} · ${escape(source.file)}</p><pre>${escape(source.content)}</pre></div></div><div class="dialog-footer">${state.mode === 'codex' ? codexDownload() : ''}${button('download-source', 'Download this file', 'download', 'secondary', `data-source="${source.id}"`)}${button('download-pack', 'Download five sources', 'folder-open')}</div>`;
+  dialog.innerHTML = `<div class="dialog-header"><div><span class="eyebrow">APPROVED PRACTICE MATERIAL</span><h2 id="source-dialog-title">${escape(source.title)}</h2></div><button class="icon-button" data-action="close-sources" title="Close sources" aria-label="Close sources">${icon('x')}</button></div><div class="source-dialog-grid"><nav aria-label="Source files">${sources.map(s => `<button data-action="source" data-source="${s.id}" ${s.id === source.id ? 'aria-current="true"' : ''}>${icon('file-text')}${escape(s.title)}</button>`).join('')}</nav><div class="source-content">${sourceView(source)}</div></div><div class="dialog-footer">${state.mode === 'codex' ? codexDownload() : ''}${button('download-source', 'Download this file', 'download', 'secondary', `data-source="${source.id}"`)}${button('download-pack', 'Download five sources', 'folder-open')}</div>`;
   paintIcons();
   if (!dialog.open) dialog.showModal();
 }

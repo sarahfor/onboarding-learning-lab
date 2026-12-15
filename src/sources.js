@@ -1,3 +1,29 @@
+const crmSections = [
+  ['First consultation', [
+    '3 December, 10:00 a.m. ET (45 minutes). Consultant: C-07. Manager: M-01.',
+    'Meeting link missing. Ask intake coordinator IC-02 for access.',
+    'Goal: Improve one step in the handoff from the front desk to technicians.',
+  ]],
+  ['Staffing history', [
+    '24 November: Owner reported 6 staff.',
+    '30 November: Owner corrected the count to 8 staff, including 2 new hires.',
+  ]],
+  ['Owner estimates (unverified)', [
+    'About 40 work orders per week. Typical turnaround: 4-6 business days.',
+  ]],
+  ['What the owner reported', [
+    'Technicians sometimes receive repair tickets with missing details.',
+    'Customers sometimes call before staff update the ticket status.',
+    'The owner wants an intake checklist. No new software has been approved.',
+  ]],
+  ['Ask the client', [
+    'Which ticketing system do you use? Which fields are required?',
+    'Who updates customers, and when?',
+  ]],
+];
+const crmHeading = 'Beacon IT Repair | Boston, MA';
+const crmRecord = 'Fictional CRM record BIR-026 | 1 December 2026';
+
 export const sources = [
   {
     "id": "crm",
@@ -5,7 +31,13 @@ export const sources = [
     "title": "CRM snapshot",
     "category": "Client context",
     "version": "As of 1 Dec 2026",
-    "content": "SIMULATION ONLY | FICTIONAL CLIENT DATA\nBeacon IT Repair\nCRM snapshot BIR-026 | As of 1 December 2026\nThis is a fabricated consulting client record for an onboarding exercise. No company, person, appointment, or operational figure in this record is real.\nClient and assignment\nIndustry: Computer and small-business IT repair. Service area: Boston, Massachusetts (fictional; no street address supplied).\nServices: Laptop and desktop diagnostics, repairs, and small-office technology support.\nTeam: 8 staff, comprising 1 owner, 2 front-desk staff, and 5 technicians.\nCase status: Assigned; first consultation not yet held. Intake coordinator: IC-02. Assigned consultant: C-07. Onboarding manager: M-01. These are synthetic role identifiers, not real contacts.\nFirst consultation: 3 December 2026, 10:00 a.m. Eastern, 45 minutes. Meeting link: Not supplied. Objective: Map the intake-to-ticket handoff and identify one manageable process improvement.\nActivity history\n24 November 2026 | Intake note, IC-02: Owner described 6 staff and inconsistent front-desk-to-technician handoffs. Customers sometimes call for updates before the ticket status has been updated. No supporting records were supplied.\n30 November 2026 | Follow-up note, IC-02: Owner corrected staffing to 8, including two recent hires. Use 8 as the current headcount. Owner estimates about 40 work orders per week and a typical turnaround of 4-6 business days. Both figures remain unverified.\n30 November 2026 | Assignment note: IC-02 assigned C-07 to the case. The owner wants a repeatable intake checklist and clearer handoffs. No software procurement or implementation has been approved.\nCurrent workflow, as described by the owner\nFront desk receives a repair request and creates a ticket. A technician reviews the ticket, requests missing details, performs diagnostics, and updates status. Front desk contacts the customer. Required fields and escalation ownership are not consistently documented.\nKnown gaps to clarify\n* Budget and decision authority for any future tool purchase have not been established.\n* Ticketing platform name, required fields, and frequency of incomplete tickets are not supplied.\n* No measured baseline exists for status calls, rework, or turnaround. Do not present owner estimates as verified performance.\n* No customer records, device credentials, repair files, or production-system access are included.\nConsultant preparation\nReview the current Consultant Onboarding SOP v2.0, the first-session note template, and the Session Question Bank. Use the approved resource index for links. Ask the coordinator to confirm meeting access. Do not invent a meeting URL or system login."
+    heading: crmHeading,
+    record: crmRecord,
+    sections: crmSections,
+    content: [
+      crmHeading + '\n' + crmRecord,
+      ...crmSections.map(([heading, items]) => [heading, ...items.map(item => '- ' + item)].join('\n')),
+    ].join('\n\n')
   },
   {
     "id": "index",

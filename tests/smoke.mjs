@@ -68,7 +68,12 @@ try {
   assert.equal(await modePicker.inputValue(), 'review');
   await page.getByRole('link', { name: 'Edit the practice draft' }).click();
   await page.getByRole('button', { name: 'Open CRM record' }).click();
-  assert.match(await page.locator('.source-content').textContent(), /6 staff[\s\S]*corrected staffing to 8/);
+  const crm = page.locator('.source-content .crm-record');
+  const bullets = await crm.getByRole('listitem').allTextContents();
+  assert.deepEqual(bullets, sources[0].sections.flatMap(([, items]) => items));
+  assert.match(bullets.join('\n'), /24 November:.*6 staff[\s\S]*30 November:.*corrected.*8 staff/);
+  assert.match(await crm.innerText(), /Owner estimates \(unverified\)[\s\S]*40 work orders per week.*4-6 business days/);
+  assert.match(await crm.innerText(), /Meeting link missing.*IC-02/);
   await page.keyboard.press('Escape');
 
   for (const route of routes) {
@@ -130,7 +135,7 @@ try {
   await page.locator('.help summary').first().click();
   await page.locator('.source-row[data-source="crm"]').click();
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), true);
-  assert.match(await page.locator('.source-content').textContent(), /Team: 8 staff/);
+  assert.match(await crm.innerText(), /30 November:.*8 staff/);
   await page.locator('#source-dialog [data-source="sop"]').first().click();
   assert.match(await page.locator('.source-content').textContent(), /end of the next business day/);
   await page.keyboard.press('Escape');
