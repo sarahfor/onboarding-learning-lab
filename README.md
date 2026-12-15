@@ -13,7 +13,7 @@ Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learn
 - [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-Capture a recurring instruction in Step 3. Keep the procedure, note template and question bank (02, 03, 05) with the reusable guidance. The record and resource index (01, 04) are for the Beacon test only. Can a new hire use the brief without a walkthrough? Check the staff count and revise the brief. In Step 6, improve the manager’s instruction and download it with the reusable prompt, separate from the client work. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
+In Step 2, separate shared files from client records. Capture a recurring instruction in Step 3. Keep the procedure, note template and question bank (02, 03, 05) with the reusable guidance. The record and resource index (01, 04) are for the Beacon test only. Can a new hire use the brief without a walkthrough? Check the staff count and revise the brief. In Step 6, improve the manager’s instruction and download it with the reusable prompt, separate from the client work.
 
 ## Run and publish
 
@@ -44,6 +44,6 @@ The Google Fonts stylesheet requests DM Sans; system Arial is the fallback. Chat
 
 ## Content provenance
 
-Adapted from Sarah's approved teaching activity, fictional Beacon IT Repair source pack, and simulated setup video. Original Drive files and decks are not changed by this site.
+Adapted from Sarah's approved teaching activity and fictional Beacon IT Repair source pack. Original Drive files and decks are not changed by this site.
 
 Product setup references: [Projects in ChatGPT](https://help.openai.com/en/articles/10169521-projects-in-chatgpt), [desktop app](https://learn.chatgpt.com/docs/app), and [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md). Product interfaces and workspace access may vary.

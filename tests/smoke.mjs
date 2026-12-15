@@ -16,7 +16,7 @@ const modePicker = page.locator('#practice-path');
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-const routes = ['briefing', 'demo', 'setup', 'draft', 'review', 'transfer'];
+const routes = ['briefing', 'sources', 'setup', 'draft', 'review', 'transfer'];
 const checkOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow');
 try {
   // Test the same entry point as double-clicking the file, including the old skip-link URL.
@@ -43,13 +43,19 @@ try {
   await local.close();
 
   await page.goto(`${base}?path=codex`);
-  await page.evaluate(() => localStorage.setItem('common-ground-learning-v1', JSON.stringify({ completed: ['demo'], mode: 'codex' })));
+  await page.evaluate(() => localStorage.setItem('common-ground-learning-v1', JSON.stringify({ completed: ['briefing', 'demo'], mode: 'codex' })));
   await page.goto(base);
   assert.equal(await modePicker.inputValue(), 'chatgpt');
   assert.equal(await page.locator('[data-project-download]').count(), 0);
   assert.match(await page.locator('#progress-label').innerText(), /1 of 6/);
-  await page.locator('.start-band [data-action="watch"]').click();
-  await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
+  await page.locator('.start-band [href="#sources"]').click();
+  await page.locator('.step-link[href="#sources"].active').waitFor();
+  assert.equal(await page.locator('.source-row').count(), sources.length);
+  await page.locator('.source-row[data-source="sop"]').click();
+  await page.locator('#source-dialog[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByText('Check your answer', { exact: true }).click();
+  assert.match(await page.locator('.help[open]').innerText(), /02, 03, 05[\s\S]+01, 04/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(await modePicker.inputValue(), 'review');
@@ -63,19 +69,12 @@ try {
     await page.locator('h1').waitFor();
     await checkOverflow();
     assert.equal(await page.locator('h1').count(), 1);
+    assert.equal(await page.locator('video, [href="#demo"], [data-action="watch"], .demo-preview').count(), 0);
     await page.screenshot({ path: `test-results/desktop-${route}.png`, fullPage: true });
   }
   await page.goto(`${base}#demo`);
-  await page.locator('video').evaluate(v => new Promise((resolve, reject) => {
-    if (v.readyState >= 1) return resolve();
-    v.addEventListener('loadedmetadata', resolve, { once: true });
-    v.addEventListener('error', reject, { once: true });
-  }));
-  assert.ok(Math.abs(await page.locator('video').evaluate(v => v.duration) - 30) < 1);
-  await page.locator('video').evaluate(async v => { v.muted = true; await v.play(); });
-  await page.waitForTimeout(500);
-  assert.ok(await page.locator('video').evaluate(v => v.currentTime > 0));
-  await page.locator('video').evaluate(v => v.pause());
+  await page.locator('.step-link[href="#briefing"].active').waitFor();
+  assert.equal(await page.locator('video').count(), 0);
 
   await page.goto(`${base}#transfer`);
   await page.getByRole('button', { name: 'Set up the Codex exercise' }).click();
@@ -255,7 +254,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: six steps, four paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, video, quiz, exports, progress, reset and privacy.');
+  console.log('PASS: six steps, four paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, source review, quiz, exports, progress, reset and privacy.');
 } finally {
   await browser.close();
 }

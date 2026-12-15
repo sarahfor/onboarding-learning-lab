@@ -1,10 +1,10 @@
-import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, Play, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown } from 'lucide';
+import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown } from 'lucide';
 import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectInstructions, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources } from './sources.js';
 import './style.css';
 
-const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, Play, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown };
+const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown };
 const base = import.meta.env.BASE_URL;
 const storageKey = 'common-ground-learning-v1';
 const paths = {
@@ -16,7 +16,7 @@ const paths = {
 const defaultMode = 'chatgpt';
 const steps = [
   { id: 'briefing', label: 'Meet the team', time: '2 min', title: 'Build a reusable onboarding resource' },
-  { id: 'demo', label: 'Watch the demo', time: '1 min', title: 'What stays the same for every hire?' },
+  { id: 'sources', label: 'Review the sources', time: '1 min', title: 'What stays the same for every hire?' },
   { id: 'setup', label: 'Build the resource', time: '2 min', title: 'Set up a ChatGPT project' },
   { id: 'draft', label: 'Test with a brief', time: '4 min', title: 'Test the resource with Beacon IT Repair' },
   { id: 'review', label: 'Check and revise', time: '5 min', title: 'What can a new hire do on their own?' },
@@ -128,28 +128,29 @@ function briefing() {
       <div><h2>${state.mode === 'codex' ? 'Optional Codex exercise' : 'Your task'}</h2><p>${intro[state.mode]}</p></div>
       <div class="start-actions">${reviewing
         ? `<a class="button primary" href="#draft">${icon('file-text')}Read the sample brief</a>`
-        : `<a class="button primary" href="#demo" data-action="watch">${icon('play')}Watch the demo</a>${switchTo('review', 'Practice without an account', 'draft')}`}</div>
+        : `<a class="button primary" href="#sources">Review the sources ${icon('arrow-right')}</a>${switchTo('review', 'Practice without an account', 'draft')}`}</div>
     </section>
     <div class="intro-grid">
       <section><h2>Meet Common Ground</h2>
         <p>Two managers, nine consultants and an intake coordinator make up this regional team at a 150-person consulting firm.</p>
-        <p>New hires get different advice depending on who trains them. Some guidance lives in shared files. The rest comes up in conversations that managers repeat with every hire.</p>
         <p class="case-note">Fictional case · Work in pairs or on your own</p>
       </section>
-      <a class="demo-preview" href="#demo" data-action="watch" aria-label="Watch the 30-second simulated ChatGPT demo"><img src="${base}assets/demo-poster.png" alt="Example first-session brief in a simulated ChatGPT project"><span>${icon('play')} From sources to brief <small>0:30</small></span></a>
+      <section><h2>The onboarding challenge</h2>
+        <p>New hires get different advice depending on who trains them. Some guidance lives in shared files. The rest comes up in conversations that managers repeat with every hire.</p>
+      </section>
     </div>
     <section class="section"><div class="section-heading"><h2>Where new hires need guidance</h2><span class="muted">From the manager discovery call</span></div>
       <ol class="workflow"><li><span>01</span>Coordinator assigns a client</li><li class="current"><span>02 · YOUR FOCUS</span>New consultant prepares for the meeting</li><li><span>03</span>Consultant meets the client</li><li><span>04</span>Consultant submits the first note</li></ol>
       <p class="outcome">The test: can a new consultant use the brief to decide what to review, what to ask and when to get help without another walkthrough?</p>
     </section>`;
 }
-function demo() {
-  return `<p class="lead">Watch for one instruction you’d keep for every new consultant and one detail you’d change for a different client.</p>
-    <figure class="video-figure"><video controls playsinline preload="metadata" poster="${base}assets/demo-poster.png" aria-label="Thirty-second simulated project setup demonstration"><source src="${base}assets/project-setup-demo.mp4" type="video/mp4"><track kind="descriptions" src="${base}assets/demo-descriptions.vtt" srclang="en" label="English descriptions">Your browser cannot play the video. Follow the written sequence below.</video><figcaption>Simulated ChatGPT example · Our practice files stand in for Drive and Salesforce. No live connections are needed.</figcaption></figure>
-    <section class="section"><h2>What belongs in the resource?</h2>
-      <p><strong>Keep:</strong> the ${sourceLink('sop', 'onboarding procedure')}, note template, ${sourceLink('questions')} and written guidance from the manager.</p>
-      <p><strong>For this test only:</strong> Beacon’s ${sourceLink('crm', 'client record')}, resource index and first-session brief.</p>
-    </section>`;
+function reviewSources() {
+  return `<p class="lead">Imagine your next hire is meeting a different client. Which files would you keep, and which would you replace?</p>
+    ${sourceList()}
+    <details class="help"><summary>Check your answer</summary>
+      <p><strong>Keep:</strong> the onboarding procedure, first-session note template and Session Question Bank (02, 03, 05). Add the guidance you usually give in person.</p>
+      <p><strong>Replace:</strong> Beacon’s CRM snapshot and resource index (01, 04). Use the new client’s approved records to prepare a fresh brief.</p>
+    </details>`;
 }
 function setup() {
   const codex = state.mode === 'codex';
@@ -248,7 +249,7 @@ function transfer() {
     <details class="help"><summary>Before using the assistant with another team</summary><ol class="numbered-list"><li><strong>Test with a second case.</strong><p>Include a missing fact or conflicting document. Check whether the instructions still hold.</p></li><li><strong>Give someone review ownership.</strong><p>Agree who updates the sources, checks outputs, and handles exceptions.</p></li><li><strong>Automate only after the workflow is reliable.</strong><p>The practice folder does not connect to your CRM. Confirm permissions and test any new connection separately.</p></li></ol></details>
     ${state.mode !== 'codex' ? `<section class="section"><h2>Optional: try the same case in Codex</h2><p>Use the same five sources in a local folder and have Codex save the brief for review.</p>${switchTo('codex', 'Set up the Codex exercise', 'setup')}</section>` : ''}`;
 }
-const views = [briefing, demo, setup, draft, review, transfer];
+const views = [briefing, reviewSources, setup, draft, review, transfer];
 // Keep each path's text in the tab only. Switching paths should never replace someone's draft.
 const writing = new Map();
 function selectMode(mode) {
@@ -299,13 +300,6 @@ document.querySelector('.skip-link').addEventListener('click', event => {
 document.addEventListener('click', event => {
   const el = event.target.closest('[data-action]'); if (!el) return;
   const action = el.dataset.action;
-  if (action === 'watch' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-    event.preventDefault();
-    history.pushState(null, '', '#demo');
-    render(true);
-    const video = document.querySelector('video');
-    video.play().catch(() => video.focus());
-  }
   if (action === 'source') openSources(el.dataset.source);
   if (action === 'resources') openSources();
   if (action === 'close-sources') document.querySelector('#source-dialog').close();
