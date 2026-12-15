@@ -283,8 +283,7 @@ function updateCount() {
   el.classList.toggle('over-limit', count >= 250);
 }
 function sourceView(source) {
-  if (!source.sections) return `<p class="source-version">${escape(source.version)} · ${escape(source.file)}</p><pre>${escape(source.content)}</pre>`;
-  return `<article class="crm-record">
+  return `<article class="source-record">
     <h3>${escape(source.heading)}</h3>
     <p class="source-version">${escape(source.record)} · ${escape(source.file)}</p>
     ${source.sections.map(([heading, items]) => `<h4>${escape(heading)}</h4>

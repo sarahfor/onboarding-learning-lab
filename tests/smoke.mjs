@@ -58,9 +58,16 @@ try {
   assert.deepEqual(await page.locator('.source-row').evaluateAll(rows =>
     rows.map(row => [row.querySelector('.source-number').innerText, row.dataset.source])
   ), [['01', 'crm'], ['02', 'index'], ['03', 'questions'], ['04', 'sop'], ['05', 'note']]);
-  await page.locator('.source-row[data-source="sop"]').click();
-  await page.locator('#source-dialog[open]').waitFor();
-  await page.keyboard.press('Escape');
+  for (const source of sources) {
+    await page.locator(`.source-row[data-source="${source.id}"]`).click();
+    const record = page.locator('#source-dialog[open] .source-record');
+    await record.waitFor();
+    assert.deepEqual(await record.locator('h4').allTextContents(), source.sections.map(([heading]) => heading));
+    assert.deepEqual(await record.getByRole('listitem').allTextContents(), source.sections.flatMap(([, items]) => items));
+    assert.ok(await record.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await page.locator('#source-dialog').screenshot({ path: `test-results/source-${source.id}.png` });
+    await page.keyboard.press('Escape');
+  }
   await page.getByText('Check your answer', { exact: true }).click();
   assert.match(await page.locator('.help[open]').innerText(), /03, 04, 05[\s\S]+01, 02/);
   await page.goBack();
@@ -68,7 +75,7 @@ try {
   assert.equal(await modePicker.inputValue(), 'review');
   await page.getByRole('link', { name: 'Edit the practice draft' }).click();
   await page.getByRole('button', { name: 'Open CRM record' }).click();
-  const crm = page.locator('.source-content .crm-record');
+  const crm = page.locator('.source-content .source-record');
   const bullets = await crm.getByRole('listitem').allTextContents();
   assert.deepEqual(bullets, sources[0].sections.flatMap(([, items]) => items));
   assert.match(bullets.join('\n'), /24 November:.*6 staff[\s\S]*30 November:.*corrected.*8 staff/);
@@ -129,7 +136,9 @@ try {
   const download = await downloadEvent;
   const zip = unzipSync(await fs.readFile(await download.path()));
   assert.deepEqual(Object.keys(zip).sort(), orderedFiles);
-  assert.ok(new TextDecoder().decode(zip['02-resource-index.txt']).includes(orderedFiles.join('\n')));
+  const index = new TextDecoder().decode(zip['02-resource-index.txt']);
+  assert.deepEqual(index.match(/[\w-]+\.txt/g), orderedFiles);
+  for (const source of sources) assert.equal(new TextDecoder().decode(zip[source.file]).trim(), source.content.trim());
   for (const bytes of Object.values(zip)) assert.doesNotMatch(new TextDecoder().decode(bytes), /docs\.google\.com|sarahfor@|password\s*:/i);
 
   await page.locator('.help summary').first().click();
