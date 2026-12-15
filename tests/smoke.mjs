@@ -50,6 +50,7 @@ try {
   assert.match(await page.locator('#progress-label').innerText(), /1 of 6/);
   await page.locator('.start-band [href="#sources"]').click();
   await page.locator('.step-link[href="#sources"].active').waitFor();
+  assert.equal(await page.locator('h1').innerText(), 'Review the sources');
   const orderedFiles = [
     '01-crm-snapshot.txt', '02-resource-index.txt', '03-session-question-bank.txt',
     '04-onboarding-sop.txt', '05-session-note-template.txt',

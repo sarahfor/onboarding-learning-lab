@@ -16,7 +16,7 @@ const paths = {
 const defaultMode = 'chatgpt';
 const steps = [
   { id: 'briefing', label: 'Meet the team', time: '2 min', title: 'Build a reusable onboarding resource' },
-  { id: 'sources', label: 'Review the sources', time: '1 min', title: 'Which files can you reuse?' },
+  { id: 'sources', label: 'Review the sources', time: '1 min', title: 'Review the sources' },
   { id: 'setup', label: 'Build the resource', time: '2 min', title: 'Set up a ChatGPT project' },
   { id: 'draft', label: 'Test with a brief', time: '4 min', title: 'Test with Beacon IT Repair' },
   { id: 'review', label: 'Check and revise', time: '5 min', title: 'Check the first-session brief' },
