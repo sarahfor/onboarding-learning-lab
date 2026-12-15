@@ -38,51 +38,7 @@ Known gaps to clarify
 * No measured baseline exists for status calls, rework, or turnaround. Do not present owner estimates as verified performance.
 * No customer records, device credentials, repair files, or production-system access are included.
 Consultant preparation
-Review the current Consultant Onboarding SOP v2.0, the first-session note template, and the Session Question Bank. Use the approved resource index for links. Ask the coordinator to confirm meeting access. Do not invent a meeting URL or system login.`},{id:"sop",file:"02-onboarding-sop.txt",title:"Onboarding procedure",category:"Current policy",version:"v2.0 · approved 20 Nov",content:`SIMULATION ONLY | CURRENT GUIDANCE
-Consultant onboarding
-SOP v2.0 | Approved and effective 20 November 2026
-Fictional operating guidance for the training simulation. Owner: Onboarding manager M-01. Status: Current. Supersedes v1.0, effective 1 August 2026. An archive upload date does not make an older policy current.
-Before the first client session
-* The intake coordinator assigns the client to the appropriate consultant. Consultants do not self-assign cases.
-* Confirm the assignment and review the latest CRM snapshot, approved onboarding guidance, resource index, and Session Question Bank.
-* Separate client-reported estimates from verified observations. Record unanswered questions; do not fill gaps with assumptions.
-Access and approved resources
-The coordinator confirms access to work email, team chat, CRM, the training library, and shared resources. This simulation provides Google Drive source files only. There are no live CRM credentials, login links, or production accounts.
-If a required file or system is unavailable, flag it for the coordinator. Never request device passwords or paste confidential client material into an unapproved AI tool.
-During the session
-Confirm the client's objective, map the current process, and agree a manageable next step. Use suggested questions from the Session Question Bank as prompts, not as established client facts. Do not promise software implementation, procurement, or performance gains.
-After the session
-Submit the first session note to the CRM by the end of the next business day. Use the approved note template. A new consultant's first note must be reviewed by the onboarding manager before it is treated as the approved record.
-For this exercise, draft the note in a separate practice document only. No live CRM submission is part of the activity.
-AI-assisted preparation
-Use only approved source files. Cite filenames, links, and source dates; use approval status and effective version to resolve policy currency. Flag missing or contradictory facts for the manager. A human reviewer checks the brief before employee use.`},{id:"note",file:"03-session-note-template.txt",title:"First-session note",category:"After the meeting",version:"v2.0 · approved 20 Nov",content:`SIMULATION ONLY | BLANK PRACTICE TEMPLATE
-First-session note
-Template v2.0 | Approved 20 November 2026
-Complete after a simulated client conversation. Do not manufacture a meeting outcome from pre-meeting CRM notes. Save as a separate draft; this exercise does not write to a live CRM.
-Session record
-Client ID and business:
-Meeting date and duration:
-Consultant role ID:
-Participants by role:
-Client objective:
-What was learned
-Client-reported facts and estimates:
-Consultant observations and supporting evidence:
-Current process and handoff issues:
-Unanswered questions or conflicting information:
-Agreed actions
-Action:
-Responsible role:
-Due date:
-Evidence or follow-up needed:
-Resources and review
-Source files and links used:
-Sensitive information removed or excluded:
-Draft prepared by:
-Manager reviewer:
-Review status: Draft / Changes needed / Approved
-Submission rule
-Current SOP v2.0 requires submission by the end of the next business day. The onboarding manager reviews a new consultant's first note. Any date above is a practice date, not an instruction to contact a real client.`},{id:"index",file:"04-resource-index.txt",title:"Approved resource index",category:"Source selection",version:"Updated 2 Dec 2026",content:`SIMULATION ONLY | CURRENT SOURCE INDEX
+Review the current Consultant Onboarding SOP v2.0, the first-session note template, and the Session Question Bank. Use the approved resource index for links. Ask the coordinator to confirm meeting access. Do not invent a meeting URL or system login.`},{id:"index",file:"02-resource-index.txt",title:"Approved resource index",category:"Source selection",version:"Updated 2 Dec 2026",content:`SIMULATION ONLY | CURRENT SOURCE INDEX
 Approved resources
 Beacon IT Repair consultation | Updated 2 December 2026
 These are the only approved source links for this exercise. The Drive documents stand in for a consultancy's CRM and shared training library; they do not provide access to live systems.
@@ -103,12 +59,12 @@ Superseded SOP v1.0 is excluded from this public pack. Do not use its self-assig
 PUBLIC PRACTICE COPY
 Approved files in this pack:
 01-crm-snapshot.txt
-02-onboarding-sop.txt
-03-session-note-template.txt
-04-resource-index.txt
-05-session-question-bank.txt
+02-resource-index.txt
+03-session-question-bank.txt
+04-onboarding-sop.txt
+05-session-note-template.txt
 These filenames replace private Drive links for this public exercise. No production-system access is provided.
-`},{id:"questions",file:"05-session-question-bank.txt",title:"Session Question Bank",category:"Suggested questions",version:"v3.0 · 2 Dec 2026",content:`SIMULATION SOURCE | VERSION 3.0 | 2 DECEMBER 2026
+`},{id:"questions",file:"03-session-question-bank.txt",title:"Session Question Bank",category:"Suggested questions",version:"v3.0 · 2 Dec 2026",content:`SIMULATION SOURCE | VERSION 3.0 | 2 DECEMBER 2026
 Session Question Bank
 Industry-neutral questions for business and technology consultations. Use this bank with the client record and current onboarding guidance; it does not contain client facts.
 Select and adapt: Choose four to six questions that address the client’s stated goal and information gaps. Use relevant categories, not random selection. Keep questions open-ended and avoid asking for information already documented unless it needs confirmation.
@@ -148,7 +104,51 @@ Next steps and ownership
 Adaptation rules
 Use the client’s terminology only when it appears in the approved record. Keep unknown details as questions. Label the output “Suggested questions” and retain the category so a consultant can trace the selection.
 For example, “What information does the next person need?” can become “What information should the assigned consultant receive before the first meeting?” when that handoff is documented. Do not invent roles, systems, problems, or answers.
-This bank supplements, but does not override, the current Consultant Onboarding SOP. Follow its confidentiality, scope, and documentation requirements. Do not request credentials or unnecessary sensitive information. Synthetic training material; no real client data.`}],mn={ArrowRight:Nt,ArrowLeft:Rt,ArrowUpRight:It,Check:Ot,Copy:Lt,Download:Dt,FileText:Ft,FolderOpen:jt,ExternalLink:Ut,X:_t,RotateCcw:Vt,Printer:Gt,Search:zt,ClipboardCheck:Pt,BookOpen:qt,MessagesSquare:Ht,Folder:Wt,FileUp:Bt,ChevronDown:Et},vn="./",nt="common-ground-learning-v1",Me={chatgpt:{label:"ChatGPT project",icon:"folder-open"},chat:{label:"Single ChatGPT chat",icon:"messages-square"},review:{label:"No account needed",icon:"search"},codex:{label:"Codex (optional)",icon:"folder"}},Re="chatgpt",Q=[{id:"briefing",label:"Meet the team",time:"2 min",title:"Build a reusable onboarding resource"},{id:"sources",label:"Review the sources",time:"1 min",title:"Which files can you reuse?"},{id:"setup",label:"Build the resource",time:"2 min",title:"Set up a ChatGPT project"},{id:"draft",label:"Test with a brief",time:"4 min",title:"Test with Beacon IT Repair"},{id:"review",label:"Check and revise",time:"5 min",title:"Check the first-session brief"},{id:"transfer",label:"Refine for reuse",time:"1 min",title:"Refine the resource for the next hire"}],at=new URLSearchParams(location.search).get("path"),Ne=e=>typeof e=="string"&&Object.hasOwn(Me,e);let Ie={};try{Ie=JSON.parse(localStorage.getItem(nt)||"{}")||{}}catch{}const s={completed:Array.isArray(Ie.completed)?Ie.completed.filter(e=>Q.some(t=>t.id===e)):[],mode:Ne(at)?at:Re,focus:"intake",rule:"",draft:"",reviewNotes:"",checks:{},answers:{},submitted:!1,plan:{task:"",sources:"",reviewer:""}},x=e=>String(e).replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),v=e=>`<i data-lucide="${e}" aria-hidden="true"></i>`,N=(e,t,n,a="secondary",r="")=>`<button class="button ${a}" data-action="${e}" ${r}>${n?v(n):""}${t}</button>`,rt=(e,t)=>`<button class="text-link" data-action="source" data-source="${e}">${x(t||K.find(n=>n.id===e).title)}${v("arrow-up-right")}</button>`,ot=()=>`<div class="source-list">${K.map((e,t)=>`<button class="source-row" data-action="source" data-source="${e.id}"><span class="source-number">0${t+1}</span><span>${x(e.title)}<small>${x(e.version)}</small></span>${v("arrow-up-right")}</button>`).join("")}</div>`,gn=K.map(e=>`--- ${e.file} ---
+This bank supplements, but does not override, the current Consultant Onboarding SOP. Follow its confidentiality, scope, and documentation requirements. Do not request credentials or unnecessary sensitive information. Synthetic training material; no real client data.`},{id:"sop",file:"04-onboarding-sop.txt",title:"Onboarding procedure",category:"Current policy",version:"v2.0 · approved 20 Nov",content:`SIMULATION ONLY | CURRENT GUIDANCE
+Consultant onboarding
+SOP v2.0 | Approved and effective 20 November 2026
+Fictional operating guidance for the training simulation. Owner: Onboarding manager M-01. Status: Current. Supersedes v1.0, effective 1 August 2026. An archive upload date does not make an older policy current.
+Before the first client session
+* The intake coordinator assigns the client to the appropriate consultant. Consultants do not self-assign cases.
+* Confirm the assignment and review the latest CRM snapshot, approved onboarding guidance, resource index, and Session Question Bank.
+* Separate client-reported estimates from verified observations. Record unanswered questions; do not fill gaps with assumptions.
+Access and approved resources
+The coordinator confirms access to work email, team chat, CRM, the training library, and shared resources. This simulation provides Google Drive source files only. There are no live CRM credentials, login links, or production accounts.
+If a required file or system is unavailable, flag it for the coordinator. Never request device passwords or paste confidential client material into an unapproved AI tool.
+During the session
+Confirm the client's objective, map the current process, and agree a manageable next step. Use suggested questions from the Session Question Bank as prompts, not as established client facts. Do not promise software implementation, procurement, or performance gains.
+After the session
+Submit the first session note to the CRM by the end of the next business day. Use the approved note template. A new consultant's first note must be reviewed by the onboarding manager before it is treated as the approved record.
+For this exercise, draft the note in a separate practice document only. No live CRM submission is part of the activity.
+AI-assisted preparation
+Use only approved source files. Cite filenames, links, and source dates; use approval status and effective version to resolve policy currency. Flag missing or contradictory facts for the manager. A human reviewer checks the brief before employee use.`},{id:"note",file:"05-session-note-template.txt",title:"First-session note",category:"After the meeting",version:"v2.0 · approved 20 Nov",content:`SIMULATION ONLY | BLANK PRACTICE TEMPLATE
+First-session note
+Template v2.0 | Approved 20 November 2026
+Complete after a simulated client conversation. Do not manufacture a meeting outcome from pre-meeting CRM notes. Save as a separate draft; this exercise does not write to a live CRM.
+Session record
+Client ID and business:
+Meeting date and duration:
+Consultant role ID:
+Participants by role:
+Client objective:
+What was learned
+Client-reported facts and estimates:
+Consultant observations and supporting evidence:
+Current process and handoff issues:
+Unanswered questions or conflicting information:
+Agreed actions
+Action:
+Responsible role:
+Due date:
+Evidence or follow-up needed:
+Resources and review
+Source files and links used:
+Sensitive information removed or excluded:
+Draft prepared by:
+Manager reviewer:
+Review status: Draft / Changes needed / Approved
+Submission rule
+Current SOP v2.0 requires submission by the end of the next business day. The onboarding manager reviews a new consultant's first note. Any date above is a practice date, not an instruction to contact a real client.`}],mn={ArrowRight:Nt,ArrowLeft:Rt,ArrowUpRight:It,Check:Ot,Copy:Lt,Download:Dt,FileText:Ft,FolderOpen:jt,ExternalLink:Ut,X:_t,RotateCcw:Vt,Printer:Gt,Search:zt,ClipboardCheck:Pt,BookOpen:qt,MessagesSquare:Ht,Folder:Wt,FileUp:Bt,ChevronDown:Et},vn="./",nt="common-ground-learning-v1",Me={chatgpt:{label:"ChatGPT project",icon:"folder-open"},chat:{label:"Single ChatGPT chat",icon:"messages-square"},review:{label:"No account needed",icon:"search"},codex:{label:"Codex (optional)",icon:"folder"}},Re="chatgpt",Q=[{id:"briefing",label:"Meet the team",time:"2 min",title:"Build a reusable onboarding resource"},{id:"sources",label:"Review the sources",time:"1 min",title:"Which files can you reuse?"},{id:"setup",label:"Build the resource",time:"2 min",title:"Set up a ChatGPT project"},{id:"draft",label:"Test with a brief",time:"4 min",title:"Test with Beacon IT Repair"},{id:"review",label:"Check and revise",time:"5 min",title:"Check the first-session brief"},{id:"transfer",label:"Refine for reuse",time:"1 min",title:"Refine the resource for the next hire"}],at=new URLSearchParams(location.search).get("path"),Ne=e=>typeof e=="string"&&Object.hasOwn(Me,e);let Ie={};try{Ie=JSON.parse(localStorage.getItem(nt)||"{}")||{}}catch{}const s={completed:Array.isArray(Ie.completed)?Ie.completed.filter(e=>Q.some(t=>t.id===e)):[],mode:Ne(at)?at:Re,focus:"intake",rule:"",draft:"",reviewNotes:"",checks:{},answers:{},submitted:!1,plan:{task:"",sources:"",reviewer:""}},x=e=>String(e).replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),v=e=>`<i data-lucide="${e}" aria-hidden="true"></i>`,N=(e,t,n,a="secondary",r="")=>`<button class="button ${a}" data-action="${e}" ${r}>${n?v(n):""}${t}</button>`,rt=(e,t)=>`<button class="text-link" data-action="source" data-source="${e}">${x(t||K.find(n=>n.id===e).title)}${v("arrow-up-right")}</button>`,ot=()=>`<div class="source-list">${K.map((e,t)=>`<button class="source-row" data-action="source" data-source="${e.id}"><span class="source-number">0${t+1}</span><span>${x(e.title)}<small>${x(e.version)}</small></span>${v("arrow-up-right")}</button>`).join("")}</div>`,gn=K.map(e=>`--- ${e.file} ---
 ${e.content}`).join(`
 
 `);function ne(e){switch(e){case"instructions":return We(s.rule);case"opener":return s.mode==="chat"?[We(s.rule),"Approved fictional sources (reference only):",gn,ge].join(`
@@ -172,7 +172,7 @@ Review the CRM snapshot, onboarding procedure, and Session Question Bank. Recomm
 Confirm with the manager
 The meeting link and ticketing platform name are not supplied.
 
-Sources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.txt.`,dt=[{text:"Beacon has eight staff.",correct:"supported",source:"crm",explanation:"The 30 November correction supersedes the earlier six-person count."},{text:"Forty work orders per week is a verified baseline.",correct:"correction",source:"crm",explanation:"This is the owner's estimate, not an independently verified baseline. Label it as an estimate."},{text:"The first session note is due within five business days.",correct:"correction",source:"sop",explanation:"Current SOP v2.0 requires the note by the end of the next business day, with manager review."},{text:"The client uses ServiceNow to manage tickets.",correct:"missing",source:"crm",explanation:"The ticketing platform is not named. Ask for confirmation; do not infer it."},{text:"The intake coordinator assigns the consultant.",correct:"supported",source:"sop",explanation:"The current procedure assigns this responsibility to the intake coordinator."}],ut=[["independent","Next steps are clear."],["facts","Facts match the CRM."],["estimates","Estimates and questions are labeled."],["sources","Sources and links are accurate."],["procedure","Note deadline and reviewer match the procedure."],["gaps","Unanswered questions are flagged."]];function fe(e,t){const n=e==="opener"&&s.mode==="chat",a=e==="instructions"?"Copy instructions":n?"Copy prompt + sources":"Copy prompt",r=e==="instructions"?"View instructions":n?"View prompt and files":"View prompt";return`<section class="prompt-block" aria-label="${t}">
+Sources: 01-crm-snapshot.txt; 03-session-question-bank.txt; 04-onboarding-sop.txt.`,dt=[{text:"Beacon has eight staff.",correct:"supported",source:"crm",explanation:"The 30 November correction supersedes the earlier six-person count."},{text:"Forty work orders per week is a verified baseline.",correct:"correction",source:"crm",explanation:"This is the owner's estimate, not an independently verified baseline. Label it as an estimate."},{text:"The first session note is due within five business days.",correct:"correction",source:"sop",explanation:"Current SOP v2.0 requires the note by the end of the next business day, with manager review."},{text:"The client uses ServiceNow to manage tickets.",correct:"missing",source:"crm",explanation:"The ticketing platform is not named. Ask for confirmation; do not infer it."},{text:"The intake coordinator assigns the consultant.",correct:"supported",source:"sop",explanation:"The current procedure assigns this responsibility to the intake coordinator."}],ut=[["independent","Next steps are clear."],["facts","Facts match the CRM."],["estimates","Estimates and questions are labeled."],["sources","Sources and links are accurate."],["procedure","Note deadline and reviewer match the procedure."],["gaps","Unanswered questions are flagged."]];function fe(e,t){const n=e==="opener"&&s.mode==="chat",a=e==="instructions"?"Copy instructions":n?"Copy prompt + sources":"Copy prompt",r=e==="instructions"?"View instructions":n?"View prompt and files":"View prompt";return`<section class="prompt-block" aria-label="${t}">
     <div class="prompt-heading"><span>${v("clipboard-check")}${t}</span>${N("copy-prompt",a,"copy","small",`data-prompt="${e}"`)}</div>
     <details><summary>${r}</summary><pre data-prompt-preview="${e}">${x(ne(e))}</pre></details>
   </section>`}function pt(){try{localStorage.setItem(nt,JSON.stringify({completed:s.completed}))}catch{}}function ht(){return Math.max(0,Q.findIndex(e=>`#${e.id}`===location.hash))}function E(e){const t=document.querySelector("#toast");t.textContent=e,t.classList.add("visible"),clearTimeout(E.timeout),E.timeout=setTimeout(()=>t.classList.remove("visible"),3500)}function ft(){Yt({icons:mn,attrs:{"stroke-width":1.7}})}function de(e,t,n="text/plain;charset=utf-8"){const a=URL.createObjectURL(new Blob([t],{type:n})),r=document.createElement("a");r.href=a,r.download=e,r.click(),setTimeout(()=>URL.revokeObjectURL(a),1e3)}async function yn(e,t){try{await navigator.clipboard.writeText(e),E(t==="instructions"?"Instructions copied.":`Copied. Paste into ${it()}.`)}catch{const n=document.createElement("textarea");n.value=e,n.className="clipboard-fallback",document.body.append(n),n.select();const a=document.execCommand("copy");n.remove(),E(a?"Copied to clipboard.":"Copy was blocked. Select the prompt text and copy it manually.")}}function kn(){const e={chatgpt:"Save your guidance in a ChatGPT project. Test it with a one-page brief for a new consultant’s first meeting.",chat:"Write reusable instructions. Test them with a first-session brief in one chat.",review:"Check a sample brief. Write one instruction that would help the next hire.",codex:"Test the onboarding instructions in Codex. Improve one instruction for the next hire."},t=s.mode==="review";return`<p class="lead">You manage a 12-person consulting team. What do you explain to every new hire?</p>
@@ -186,8 +186,8 @@ Sources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.tx
     </section>`}function xn(){return`<p class="lead">A new client is assigned. Which files change?</p>
     ${ot()}
     <details class="help"><summary>Check your answer</summary>
-      <p><strong>Keep:</strong> procedure, note template and question bank (02, 03, 05).</p>
-      <p><strong>Replace:</strong> client record and resource index (01, 04).</p>
+      <p><strong>Keep:</strong> question bank, procedure and note template (03, 04, 05).</p>
+      <p><strong>Replace:</strong> client record and resource index (01, 02).</p>
     </details>`}function $n(){const e=s.mode==="codex",t=s.mode==="review",n=st("Write one instruction for every new hire. Leave out client details."),a=`<details class="help"><summary>Preview the five files</summary>${ot()}</details>`;return t?`${n}${a}`:s.mode==="chat"?`<p class="lead">The first prompt includes your instruction and all five files.</p>
     ${n}
     <div class="actions">${lt}<a class="button primary" href="#draft">Go to the first prompt ${v("arrow-right")}</a></div>
@@ -213,7 +213,7 @@ Sources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.tx
     </section>
     <section class="section">
       <div class="section-heading"><h2>2. Add the practice files</h2>${N("download-pack","Download five sources","download","primary")}</div>
-      <p>Unzip and upload the team files (02, 03, 05) and Beacon’s test files (01, 04).</p>
+      <p>Unzip and upload the team files (03, 04, 05) and Beacon’s test files (01, 02).</p>
       ${a}
     </section>
     <section class="section"><h2>3. Add your guidance</h2>
@@ -248,7 +248,7 @@ Sources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.tx
     <div class="callout"><h2>Update your guidance</h2>
       ${st("Revise one instruction. Leave out client details.")}
       <div class="actions">${N("export-instructions","Download instructions","download","primary")}${N("copy-prompt","Copy instructions","copy","secondary",'data-prompt="instructions"')}</div>
-      <p class="fine">${s.mode==="chatgpt"?"Save in Project settings. ":""}Reuse only the instructions and team files (02, 03, 05).</p>
+      <p class="fine">${s.mode==="chatgpt"?"Save in Project settings. ":""}Reuse only the instructions and team files (03, 04, 05).</p>
     </div>
     <details class="help"><summary>Optional: plan another test</summary>
       <label class="field-label" for="plan-task">Task</label><input id="plan-task" data-plan="task" value="${x(s.plan.task)}" placeholder="Choose another onboarding task.">

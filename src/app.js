@@ -72,7 +72,7 @@ function stepTitle(step) {
   if (step.id === 'setup' && state.mode === 'chat') return 'Try the instructions in one chat';
   return step.title;
 }
-const sampleDraft = `DRAFT FOR REVIEW - contains deliberate errors\n\nBeacon IT Repair has six staff and handles a verified 40 work orders each week. Consultant C-07 is preparing for the first client meeting. The business wants more consistent front-desk-to-technician handoffs.\n\nSuggested questions\n- Where does information go missing between the front desk and technicians?\n- Which ticket details do technicians need before diagnostics?\n- How could the team measure a small improvement?\n\nPreparation and next steps\nReview the CRM snapshot, onboarding procedure, and Session Question Bank. Recommend implementing a new ticketing platform. Submit the first session note within five business days.\n\nConfirm with the manager\nThe meeting link and ticketing platform name are not supplied.\n\nSources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.txt.`;
+const sampleDraft = `DRAFT FOR REVIEW - contains deliberate errors\n\nBeacon IT Repair has six staff and handles a verified 40 work orders each week. Consultant C-07 is preparing for the first client meeting. The business wants more consistent front-desk-to-technician handoffs.\n\nSuggested questions\n- Where does information go missing between the front desk and technicians?\n- Which ticket details do technicians need before diagnostics?\n- How could the team measure a small improvement?\n\nPreparation and next steps\nReview the CRM snapshot, onboarding procedure, and Session Question Bank. Recommend implementing a new ticketing platform. Submit the first session note within five business days.\n\nConfirm with the manager\nThe meeting link and ticketing platform name are not supplied.\n\nSources: 01-crm-snapshot.txt; 03-session-question-bank.txt; 04-onboarding-sop.txt.`;
 const claims = [
   { text: 'Beacon has eight staff.', correct: 'supported', source: 'crm', explanation: 'The 30 November correction supersedes the earlier six-person count.' },
   { text: 'Forty work orders per week is a verified baseline.', correct: 'correction', source: 'crm', explanation: 'This is the owner\'s estimate, not an independently verified baseline. Label it as an estimate.' },
@@ -142,8 +142,8 @@ function reviewSources() {
   return `<p class="lead">A new client is assigned. Which files change?</p>
     ${sourceList()}
     <details class="help"><summary>Check your answer</summary>
-      <p><strong>Keep:</strong> procedure, note template and question bank (02, 03, 05).</p>
-      <p><strong>Replace:</strong> client record and resource index (01, 04).</p>
+      <p><strong>Keep:</strong> question bank, procedure and note template (03, 04, 05).</p>
+      <p><strong>Replace:</strong> client record and resource index (01, 02).</p>
     </details>`;
 }
 function setup() {
@@ -162,7 +162,7 @@ function setup() {
     </section>
     <section class="section">
       <div class="section-heading"><h2>2. Add the practice files</h2>${button('download-pack', 'Download five sources', 'download', 'primary')}</div>
-      <p>Unzip and upload the team files (02, 03, 05) and Beacon’s test files (01, 04).</p>
+      <p>Unzip and upload the team files (03, 04, 05) and Beacon’s test files (01, 02).</p>
       ${fileSection}
     </section>
     <section class="section"><h2>3. Add your guidance</h2>
@@ -235,7 +235,7 @@ function transfer() {
     <div class="callout"><h2>Update your guidance</h2>
       ${ruleField('Revise one instruction. Leave out client details.')}
       <div class="actions">${button('export-instructions', 'Download instructions', 'download', 'primary')}${button('copy-prompt', 'Copy instructions', 'copy', 'secondary', 'data-prompt="instructions"')}</div>
-      <p class="fine">${state.mode === 'chatgpt' ? 'Save in Project settings. ' : ''}Reuse only the instructions and team files (02, 03, 05).</p>
+      <p class="fine">${state.mode === 'chatgpt' ? 'Save in Project settings. ' : ''}Reuse only the instructions and team files (03, 04, 05).</p>
     </div>
     <details class="help"><summary>Optional: plan another test</summary>
       <label class="field-label" for="plan-task">Task</label><input id="plan-task" data-plan="task" value="${escape(state.plan.task)}" placeholder="Choose another onboarding task.">

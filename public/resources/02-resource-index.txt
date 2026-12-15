@@ -19,9 +19,9 @@ Superseded SOP v1.0 is excluded from this public pack. Do not use its self-assig
 PUBLIC PRACTICE COPY
 Approved files in this pack:
 01-crm-snapshot.txt
-02-onboarding-sop.txt
-03-session-note-template.txt
-04-resource-index.txt
-05-session-question-bank.txt
+02-resource-index.txt
+03-session-question-bank.txt
+04-onboarding-sop.txt
+05-session-note-template.txt
 These filenames replace private Drive links for this public exercise. No production-system access is provided.
 

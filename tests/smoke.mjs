@@ -50,12 +50,19 @@ try {
   assert.match(await page.locator('#progress-label').innerText(), /1 of 6/);
   await page.locator('.start-band [href="#sources"]').click();
   await page.locator('.step-link[href="#sources"].active').waitFor();
-  assert.equal(await page.locator('.source-row').count(), sources.length);
+  const orderedFiles = [
+    '01-crm-snapshot.txt', '02-resource-index.txt', '03-session-question-bank.txt',
+    '04-onboarding-sop.txt', '05-session-note-template.txt',
+  ];
+  assert.deepEqual(sources.map(s => s.file), orderedFiles);
+  assert.deepEqual(await page.locator('.source-row').evaluateAll(rows =>
+    rows.map(row => [row.querySelector('.source-number').innerText, row.dataset.source])
+  ), [['01', 'crm'], ['02', 'index'], ['03', 'questions'], ['04', 'sop'], ['05', 'note']]);
   await page.locator('.source-row[data-source="sop"]').click();
   await page.locator('#source-dialog[open]').waitFor();
   await page.keyboard.press('Escape');
   await page.getByText('Check your answer', { exact: true }).click();
-  assert.match(await page.locator('.help[open]').innerText(), /02, 03, 05[\s\S]+01, 04/);
+  assert.match(await page.locator('.help[open]').innerText(), /03, 04, 05[\s\S]+01, 02/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(await modePicker.inputValue(), 'review');
@@ -116,8 +123,8 @@ try {
   await page.locator('[data-action="download-pack"]').first().click();
   const download = await downloadEvent;
   const zip = unzipSync(await fs.readFile(await download.path()));
-  assert.equal(Object.keys(zip).length, 5);
-  assert.ok(Object.keys(zip).includes('05-session-question-bank.txt'));
+  assert.deepEqual(Object.keys(zip).sort(), orderedFiles);
+  assert.ok(new TextDecoder().decode(zip['02-resource-index.txt']).includes(orderedFiles.join('\n')));
   for (const bytes of Object.values(zip)) assert.doesNotMatch(new TextDecoder().decode(bytes), /docs\.google\.com|sarahfor@|password\s*:/i);
 
   await page.locator('.help summary').first().click();
