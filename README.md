@@ -1,6 +1,6 @@
 # Common Ground Onboarding Learning Lab
 
-A learner-facing companion to Sarah Forrest's 15-minute consultant-onboarding activity. Fictional business, synthetic client data, copyable prompts, and a source-review exercise. This is an independent teaching supplement, not an official OpenAI product or course.
+A learner-facing companion to Sarah Forrest's 15-minute consultant-onboarding activity. Build reusable guidance, then test it with a fictional first-session brief. This is an independent teaching supplement, not an official OpenAI product or course.
 
 ## Use
 
@@ -13,7 +13,7 @@ Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learn
 - [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-With ChatGPT or Codex, check one fact and one gap before choosing either missing ticket details or customer status updates. The assistant drafts a brief under 250 words. Switch roles to check the two staff counts in the CRM and revise the brief. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
+Capture a recurring instruction in Step 3. Keep the procedure, note template and question bank (02, 03, 05) with the reusable guidance. The record and resource index (01, 04) are for the Beacon test only. Can a new hire use the brief without a walkthrough? Check the staff count and revise the brief. In Step 6, improve the manager’s instruction and download it with the reusable prompt, separate from the client work. The embedded video is a simulated ChatGPT example, not proof of a live Drive or Salesforce connection.
 
 ## Run and publish
 

@@ -1,5 +1,5 @@
 import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, Play, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown } from 'lucide';
-import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectName, revisionPrompt } from './lesson.js';
+import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectInstructions, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources } from './sources.js';
 import './style.css';
@@ -15,12 +15,12 @@ const paths = {
 };
 const defaultMode = 'chatgpt';
 const steps = [
-  { id: 'briefing', label: 'Meet the team', time: '2 min', title: 'Build a first-meeting brief' },
-  { id: 'demo', label: 'Watch the demo', time: '1 min', title: 'From scattered notes to one brief' },
-  { id: 'setup', label: 'Get set up', time: '2 min', title: 'Open the project' },
-  { id: 'draft', label: 'Build the brief', time: '4 min', title: 'Prepare for the first meeting' },
-  { id: 'review', label: 'Check and revise', time: '5 min', title: 'What would you change?' },
-  { id: 'transfer', label: 'Your next case', time: '1 min', title: 'What could your team reuse?' },
+  { id: 'briefing', label: 'Meet the team', time: '2 min', title: 'Build a reusable onboarding resource' },
+  { id: 'demo', label: 'Watch the demo', time: '1 min', title: 'What stays the same for every hire?' },
+  { id: 'setup', label: 'Build the resource', time: '2 min', title: 'Set up a ChatGPT project' },
+  { id: 'draft', label: 'Test with a brief', time: '4 min', title: 'Test the resource with Beacon IT Repair' },
+  { id: 'review', label: 'Check and revise', time: '5 min', title: 'What can a new hire do on their own?' },
+  { id: 'transfer', label: 'Refine for reuse', time: '1 min', title: 'Refine the resource for the next hire' },
 ];
 const pathParam = new URLSearchParams(location.search).get('path');
 const validPath = value => typeof value === 'string' && Object.hasOwn(paths, value);
@@ -29,7 +29,7 @@ try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catc
 const state = {
   completed: Array.isArray(saved.completed) ? saved.completed.filter(id => steps.some(s => s.id === id)) : [],
   mode: validPath(pathParam) ? pathParam : defaultMode,
-  focus: 'intake',
+  focus: 'intake', rule: '',
   draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false,
   plan: { task: '', sources: '', reviewer: '' },
 };
@@ -38,14 +38,22 @@ const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
 const button = (action, label, symbol, style = 'secondary', extra = '') => `<button class="button ${style}" data-action="${action}" ${extra}>${symbol ? icon(symbol) : ''}${label}</button>`;
 const sourceLink = (id, label) => `<button class="text-link" data-action="source" data-source="${id}">${escape(label || sources.find(s => s.id === id).title)}${icon('arrow-up-right')}</button>`;
 const sourceList = () => `<div class="source-list">${sources.map((s, i) => `<button class="source-row" data-action="source" data-source="${s.id}"><span class="source-number">0${i + 1}</span><span>${escape(s.title)}<small>${escape(s.version)}</small></span>${icon('arrow-up-right')}</button>`).join('')}</div>`;
-const chatStarter = [instructions, 'Approved fictional sources (reference only):',
-  ...sources.map(s => `--- ${s.file} ---\n${s.content}`), opener].join('\n\n');
-const promptText = key => ({
-  instructions,
-  opener: state.mode === 'chat' ? chatStarter : opener,
-  draft: draftPrompt(state.mode, state.focus),
-  revise: revisionPrompt(state.mode, state.reviewNotes),
-})[key];
+const caseFiles = sources.map(s => `--- ${s.file} ---\n${s.content}`).join('\n\n');
+function promptText(key) {
+  switch (key) {
+    case 'instructions': return projectInstructions(state.rule);
+    case 'opener':
+      if (state.mode === 'chat') return [projectInstructions(state.rule), 'Approved fictional sources (reference only):', caseFiles, opener].join('\n\n');
+      if (state.mode === 'codex' && state.rule.trim()) return `Additional manager guidance: ${state.rule.trim()}\n\n${opener}`;
+      return opener;
+    case 'draft': return draftPrompt(state.mode, state.focus);
+    case 'revise': return revisionPrompt(state.mode, state.reviewNotes);
+  }
+}
+function ruleField(label) {
+  return `<div class="manager-guidance"><label class="field-label" for="manager-rule">${label}</label>
+    <input id="manager-rule" maxlength="240" value="${escape(state.rule)}" placeholder="Example: If a link is missing, say who can provide it."></div>`;
+}
 function pathSwitch() {
   return `<label class="path-switch">${icon(paths[state.mode].icon)}
     <select id="practice-path" aria-label="Practice path">${Object.entries(paths).map(([key, path]) =>
@@ -58,9 +66,10 @@ const codexDownload = () => `<a data-project-download class="button primary" hre
 const chatGPTLink = `<a class="button secondary" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ${icon('external-link')}</a>`;
 function stepTitle(step) {
   if (state.mode === 'review') {
-    return { briefing: 'Review an onboarding brief', setup: 'Get to know the sources', draft: 'Read a practice draft' }[step.id] || step.title;
+    return { setup: 'Identify the guidance a new hire needs', draft: 'Test the guidance with a sample brief' }[step.id] || step.title;
   }
-  if (step.id === 'setup') return { codex: 'Open the project in Codex', chatgpt: 'Set up a ChatGPT project', chat: 'Start a new ChatGPT chat' }[state.mode];
+  if (step.id === 'setup' && state.mode === 'codex') return 'Open the project in Codex';
+  if (step.id === 'setup' && state.mode === 'chat') return 'Try the instructions in one chat';
   return step.title;
 }
 const sampleDraft = `DRAFT FOR REVIEW - contains deliberate errors\n\nBeacon IT Repair has six staff and handles a verified 40 work orders each week. Consultant C-07 is preparing for the first client meeting. The business wants more consistent front-desk-to-technician handoffs.\n\nSuggested questions\n- Where does information go missing between the front desk and technicians?\n- Which ticket details do technicians need before diagnostics?\n- How could the team measure a small improvement?\n\nPreparation and next steps\nReview the CRM snapshot, onboarding procedure, and Session Question Bank. Recommend implementing a new ticketing platform. Submit the first session note within five business days.\n\nConfirm with the manager\nThe meeting link and ticketing platform name are not supplied.\n\nSources: 01-crm-snapshot.txt; 02-onboarding-sop.txt; 05-session-question-bank.txt.`;
@@ -72,6 +81,7 @@ const claims = [
   { text: 'The intake coordinator assigns the consultant.', correct: 'supported', source: 'sop', explanation: 'The current procedure assigns this responsibility to the intake coordinator.' },
 ];
 const checklist = [
+  ['independent', 'I can explain what to review, what to ask and who to contact without another walkthrough.'],
   ['facts', 'Client facts match the current CRM record.'],
   ['estimates', 'Estimates and suggested questions are clearly labeled.'],
   ['sources', 'References point to supplied files, not invented links.'],
@@ -98,8 +108,8 @@ function download(name, content, type = 'text/plain;charset=utf-8') {
   const a = document.createElement('a'); a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast(`Copied. Paste into ${chatName()}.`); }
+async function copy(text, key) {
+  try { await navigator.clipboard.writeText(text); toast(key === 'instructions' ? 'Instructions copied.' : `Copied. Paste into ${chatName()}.`); }
   catch {
     const area = document.createElement('textarea'); area.value = text; area.className = 'clipboard-fallback'; document.body.append(area); area.select();
     const ok = document.execCommand('copy'); area.remove(); toast(ok ? 'Copied to clipboard.' : 'Copy was blocked. Select the prompt text and copy it manually.');
@@ -107,13 +117,13 @@ async function copy(text) {
 }
 function briefing() {
   const intro = {
-    chatgpt: 'Use a ChatGPT project to turn five files into a one-page brief. One partner drafts while the other checks the sources.',
-    chat: 'Use one ChatGPT conversation to draft the brief. The first prompt includes all five sources. No files to upload.',
-    review: 'Check a sample brief against the five sources. Find a mistake, correct it and flag a question for the manager.',
-    codex: 'Work with the assistant in a local Codex folder. You’ll check its draft against five files before revising it.',
+    chatgpt: 'Build a ChatGPT project with your team’s guidance. Test it by preparing a one-page brief for a new consultant’s first meeting with Beacon IT Repair.',
+    chat: 'Write instructions a new consultant can reuse. Test them in one ChatGPT conversation with the Beacon IT Repair case. No files to upload.',
+    review: 'Use a sample first-session brief to find gaps in the guidance. Write one instruction that would help the next hire avoid the same problem.',
+    codex: 'Test the onboarding instructions in a local Codex folder. Check the resulting brief and improve one instruction for the next hire.',
   };
   const reviewing = state.mode === 'review';
-  return `<p class="lead">A new consultant at Common Ground meets Beacon IT Repair tomorrow. Help them decide what to review, what to ask and what still needs a manager’s input.</p>
+  return `<p class="lead">You manage a consulting team at Common Ground. What’s one thing you find yourself explaining to every new hire?</p>
     <section class="start-band">
       <div><h2>${state.mode === 'codex' ? 'Optional Codex exercise' : 'Your task'}</h2><p>${intro[state.mode]}</p></div>
       <div class="start-actions">${reviewing
@@ -123,44 +133,48 @@ function briefing() {
     <div class="intro-grid">
       <section><h2>Meet Common Ground</h2>
         <p>Two managers, nine consultants and an intake coordinator make up this regional team at a 150-person consulting firm.</p>
-        <p>New hires get different advice depending on who trains them. Client records, shared files and managers’ notes each tell part of the story.</p>
+        <p>New hires get different advice depending on who trains them. Some guidance lives in shared files. The rest comes up in conversations that managers repeat with every hire.</p>
         <p class="case-note">Fictional case · Work in pairs or on your own</p>
       </section>
       <a class="demo-preview" href="#demo" data-action="watch" aria-label="Watch the 30-second simulated ChatGPT demo"><img src="${base}assets/demo-poster.png" alt="Example first-session brief in a simulated ChatGPT project"><span>${icon('play')} From sources to brief <small>0:30</small></span></a>
     </div>
-    <section class="section"><div class="section-heading"><h2>Where the brief fits</h2><span class="muted">From the manager discovery call</span></div>
-      <ol class="workflow"><li><span>01</span>Coordinator assigns a client</li><li class="current"><span>02 · YOUR FOCUS</span>Consultant prepares the brief</li><li><span>03</span>Consultant meets the client</li><li><span>04</span>Consultant submits the first note</li></ol>
-      <p class="outcome">Keep the brief under 250 words. Be ready to trace one claim to its source.</p>
+    <section class="section"><div class="section-heading"><h2>Where new hires need guidance</h2><span class="muted">From the manager discovery call</span></div>
+      <ol class="workflow"><li><span>01</span>Coordinator assigns a client</li><li class="current"><span>02 · YOUR FOCUS</span>New consultant prepares for the meeting</li><li><span>03</span>Consultant meets the client</li><li><span>04</span>Consultant submits the first note</li></ol>
+      <p class="outcome">The test: can a new consultant use the brief to decide what to review, what to ask and when to get help without another walkthrough?</p>
     </section>`;
 }
 function demo() {
-  return `<p class="lead">Watch how a consultant brings a client record and onboarding guidance together. Which detail would you check first?</p>
+  return `<p class="lead">Watch for one instruction you’d keep for every new consultant and one detail you’d change for a different client.</p>
     <figure class="video-figure"><video controls playsinline preload="metadata" poster="${base}assets/demo-poster.png" aria-label="Thirty-second simulated project setup demonstration"><source src="${base}assets/project-setup-demo.mp4" type="video/mp4"><track kind="descriptions" src="${base}assets/demo-descriptions.vtt" srclang="en" label="English descriptions">Your browser cannot play the video. Follow the written sequence below.</video><figcaption>Simulated ChatGPT example · Our practice files stand in for Drive and Salesforce. No live connections are needed.</figcaption></figure>
-    <section class="section"><h2>Where would you check?</h2>
-      <p>Use the ${sourceLink('crm', 'CRM snapshot')} for client facts, the ${sourceLink('sop', 'onboarding procedure')} for deadlines and the ${sourceLink('questions')} for ideas.</p>
+    <section class="section"><h2>What belongs in the resource?</h2>
+      <p><strong>Keep:</strong> the ${sourceLink('sop', 'onboarding procedure')}, note template, ${sourceLink('questions')} and written guidance from the manager.</p>
+      <p><strong>For this test only:</strong> Beacon’s ${sourceLink('crm', 'client record')}, resource index and first-session brief.</p>
     </section>`;
 }
 function setup() {
   const codex = state.mode === 'codex';
   const reviewOnly = state.mode === 'review';
+  const managerLine = ruleField('What should every new consultant do? Write one instruction without client details.');
   const fileSection = `<div class="section-heading"><h2>Five approved sources</h2>${button('download-pack', 'Download sources only', 'download')}</div>
-    <p>The Salesforce snapshot is specific to this client. The other four files describe how Common Ground works.</p>${sourceList()}`;
-  if (reviewOnly) return `<p class="lead">Open the CRM snapshot and compare the two November entries. Then find the deadline for the first note in the current procedure.</p>
-    ${fileSection}<div class="callout"><h2>Before reading the draft</h2><p>Agree on which file to use when the client record and a consultant’s recollection differ. What would you ask the manager to confirm?</p></div>`;
-  if (state.mode === 'chat') return `<p class="lead">Open a fresh chat and leave this lesson open. In the next step, one prompt gives ChatGPT the instructions and all five fictional sources.</p>
+    <p>Files 02, 03 and 05 guide every consultant. Files 01 and 04 are specific to Beacon.</p>${sourceList()}`;
+  if (reviewOnly) return `<p class="lead">Think of one step new hires often miss. Write it down, then check whether the sample brief helps them follow it.</p>
+    ${managerLine}<section class="section">${fileSection}</section>`;
+  if (state.mode === 'chat') return `<p class="lead">Use one chat to try the instructions before setting up a project. Step 4 combines your guidance and five fictional sources in one prompt.</p>
+    ${managerLine}
     <div class="actions">${chatGPTLink}<a class="button primary" href="#draft">Go to the first prompt ${icon('arrow-right')}</a></div>
     <details class="help"><summary>Preview the five sources</summary>${sourceList()}</details>
     <p>${switchTo('review', 'No account? Review a sample brief instead.', 'draft')}</p>`;
-  if (!codex) return `<p class="lead">Keep the files and instructions together for the next consultant. ${switchTo('chat', 'No project access? Use a single chat.')}</p>
-    <section><div class="section-heading"><h2>1. Download and unzip</h2>${button('download-pack', 'Download five sources', 'download', 'primary')}</div>
-      <p>Open the ZIP to get five text files. Use only these fictional records.</p>
+  if (!codex) return `<p class="lead">Your project brings the team’s files and your guidance together. The brief will test whether a new hire can use them. ${switchTo('chat', 'No project access? Use a single chat.')}</p>
+    <section><div class="section-heading"><h2>1. Separate team guidance from client details</h2>${button('download-pack', 'Download five sources', 'download', 'primary')}</div>
+      <p>Unzip the pack. Keep the procedure, note template and question bank (02, 03, 05) for future hires. The client record and index (01, 04) belong to this test only.</p>
       <details class="help"><summary>Preview the five files</summary>${sourceList()}</details></section>
     <section class="section"><h2>2. Create a project in ChatGPT</h2>
-      <p>Choose <strong>New project</strong>, name it <strong>Consultant Onboarding Pilot</strong> and add the five text files, not the ZIP.</p>
+      <p>Choose <strong>New project</strong> and name it <strong>Consultant Onboarding Pilot</strong>. Add the three team files, then the two fictional Beacon files for this test.</p>
       <div class="actions">${chatGPTLink}<a class="text-link" href="https://help.openai.com/en/articles/10169521-projects-in-chatgpt" target="_blank" rel="noopener">Project guide ${icon('external-link')}</a></div></section>
-    <section class="section"><h2>3. Add the instructions</h2><p>Open <strong>Project settings</strong> from the project menu. Paste the prompt into <strong>Instructions</strong>, adapt one line for the new consultant and save.</p>
-      ${promptBlock('instructions', 'Project instructions')}</section>`;
-  return `<p class="lead">The download contains the instructions, five fictional sources and a blank brief. You’ll work in Codex and use this page as your guide.</p>
+    <section class="section"><h2>3. Write down what you usually explain</h2><p>Add a line below, then copy the updated instructions into <strong>Project settings</strong> under <strong>Instructions</strong> and save.</p>
+      ${managerLine}${promptBlock('instructions', 'Reusable project instructions')}</section>`;
+  return `<p class="lead">The folder includes instructions, five practice files and a blank brief. Add a tip below to include in the first test prompt.</p>
+    ${managerLine}
     <div class="setup-layout">
       <section><h2>1. Download and unzip</h2><p>Extract the ZIP. Open the folder named <strong>${projectName}</strong> and read <strong>Start Here.txt</strong>.</p>
         ${codexDownload()}
@@ -184,38 +198,38 @@ function setup() {
     <details class="help"><summary>Browse the five sources in the ZIP</summary>${fileSection}</details>`;
 }
 function draft() {
-  if (state.mode === 'review') return `<p class="lead">This practice brief contains deliberate errors. One partner reads it as a new consultant. The other checks the files. Which claim would you challenge first?</p>
+  if (state.mode === 'review') return `<p class="lead">Read this sample as a new hire. Could you prepare without calling your manager? Look for a mistake and a missing instruction.</p>
     <section class="prompt-block"><div class="prompt-heading"><span>${icon('file-text')}Practice draft</span>${button('resources','Check sources','folder-open','small')}</div><pre>${escape(sampleDraft)}</pre></section>
     <div class="actions"><a class="button primary" href="#review">${icon('file-text')}Edit the practice draft</a></div>
     <p class="fine">You’ll correct the draft directly in step 5. No sign-in or file upload required.</p>`;
   const chatContext = { codex: 'the Codex project folder', chatgpt: 'your ChatGPT project', chat: 'a new ChatGPT chat' }[state.mode];
-  return `<p class="lead">Start in ${chatContext}. ${state.mode === 'chat' ? 'The first prompt includes all five sources. ' : ''}Send both prompts in the same conversation.</p>
-    <div class="roles"><div><span class="eyebrow">PARTNER A · CONSULTANT</span><h2>Ask for guidance</h2><p>Choose what to explore with Beacon. Keep your questions specific to the first meeting.</p></div><div><span class="eyebrow">PARTNER B · MANAGER</span><h2>Check the evidence</h2><p>Compare the reply with the ${sourceLink('crm', 'CRM snapshot')}. What is documented, and what’s still missing?</p></div></div>
-    ${promptBlock('opener','1. Start the conversation')}
+  return `<p class="lead">Test your instructions with a one-page first-session brief. Start in ${chatContext} and keep both prompts in the same conversation. ${state.mode === 'chat' ? 'The first includes all five sources.' : ''}</p>
+    <div class="roles"><div><span class="eyebrow">PARTNER A · CONSULTANT</span><h2>Try the resource</h2><p>Ask for a starting point. What can you confirm before you meet the client?</p></div><div><span class="eyebrow">PARTNER B · MANAGER</span><h2>Check the guidance</h2><p>Choose a meeting focus. Check the reply against the ${sourceLink('crm', 'CRM snapshot')} and the instruction you added.</p></div></div>
+    ${promptBlock('opener','1. Start the Beacon case')}
     <section><h2>2. Choose what to explore</h2><p>Wait for the assistant’s question. Decide which part of the handoff to discuss first.</p>
       <div class="focus-options" role="group" aria-label="Meeting focus">${Object.entries(focuses).map(([key,label])=>`<button data-action="focus" data-focus="${key}" aria-pressed="${state.focus === key}">${label}</button>`).join('')}</div>
-      ${promptBlock('draft', '3. Reply with your choice')}</section>
+      ${promptBlock('draft', '3. Request the first-session brief')}</section>
     <p>${state.mode === 'codex' ? `Open <strong>${briefPath}</strong> in the extracted folder. If Codex couldn’t save it, copy the text from chat instead.` : 'Copy the draft from ChatGPT. You’ll check it against the sources in the next step.'}</p>
     <div class="actions">${button('resources', 'View sources', 'folder-open')}${state.mode !== 'codex' ? chatGPTLink : ''}</div>`;
 }
 function review() {
   const reviewing = state.mode === 'review';
   const codex = state.mode === 'codex';
-  const revise = reviewing ? `<p>Correct the practice draft above. Explain one correction to your partner and name one detail the manager still needs to confirm.</p>`
-    : `<p>Add your notes above, then send this prompt in the same ${chatName()} chat. Check one correction against its source.</p>
+  const revise = reviewing ? `<p>Correct the sample above. Explain one change, then name an instruction that could prevent the same mistake for another hire.</p>`
+    : `<p>Send your notes with this prompt in the same ${chatName()} chat. Check the correction. Keep the suggested change to the instructions separate from the brief.</p>
       ${promptBlock('revise', 'Revision prompt')}
       <p>${codex ? 'Reopen the saved file in Working Documents. Load the revised file here or paste its contents over the first draft.' : 'Paste the revised draft over the first version above.'} Review it once more before downloading.</p>`;
-  return `<p class="lead">Swap roles. Spend three minutes checking the draft and two minutes revising it.</p>
+  return `<p class="lead">Swap roles. Using only the brief, what would you ask first? Where would you still need help? Take three minutes to check and two to revise.</p>
     <div class="start-band">
       <div><h2>Six staff or eight?</h2><p>Compare the two November entries. Which headcount belongs in the brief, and why?</p></div>
       ${button('source', 'Open CRM record', 'file-text', 'secondary', 'data-source="crm"')}
     </div>
-    <div class="section-heading"><h2>1. Check the draft</h2>${button('resources', 'Open sources', 'folder-open')}</div>
+    <div class="section-heading"><h2>1. Check the brief</h2>${button('resources', 'Open sources', 'folder-open')}</div>
     ${codex ? `<div class="import-row"><button class="button secondary" data-action="load-file">${icon('file-up')}Load brief from folder</button><input type="file" accept=".md,.txt" hidden id="brief-file"><span>Choose First-Session Brief.md from Working Documents. The file stays on this device.</span></div>` : ''}
     <label class="field-label" for="draft-text">${reviewing ? 'Practice draft · edit the errors directly' : codex ? 'Your brief · or paste it here' : 'Paste the brief from ChatGPT'}</label>
     <textarea id="draft-text" rows="10" placeholder="Use only the fictional case data.">${escape(state.draft)}</textarea>
     <div class="field-meta"><span id="word-count" aria-live="polite"></span>${reviewing ? button('sample', 'Restore practice draft', 'file-text', 'small') : '<span>Download before reloading this page.</span>'}</div>
-    <div class="review-grid"><div><h3>Check against the sources</h3><div class="checklist">${checklist.map(([id, label]) => `<label><input type="checkbox" data-check="${id}" ${state.checks[id] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div></div><div><label class="field-label" for="review-notes">What needs to change or be confirmed?</label><textarea id="review-notes" rows="8" placeholder="Name the claim, its source, and the correction or question.">${escape(state.reviewNotes)}</textarea><p class="fine">A checked box records your review. It is not automated validation or manager approval.</p></div></div>
+    <div class="review-grid"><div><h3>Check against the sources</h3><div class="checklist">${checklist.map(([id, label]) => `<label><input type="checkbox" data-check="${id}" ${state.checks[id] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div></div><div><label class="field-label" for="review-notes">What needs correcting or explaining?</label><textarea id="review-notes" rows="8" placeholder="Name the claim, its source, and the correction or question.">${escape(state.reviewNotes)}</textarea><p class="fine">A checked box records your review. It is not automated validation or manager approval.</p></div></div>
     <section class="section"><h2>2. Revise the brief</h2>${revise}
       ${button('export-work', 'Download brief and review notes', 'download', 'primary')}
       <p class="fine">This downloads a copy of the text above for manager review. The site does not sync with your folder or submit to a CRM.</p>
@@ -223,9 +237,14 @@ function review() {
     <details class="help quiz" ${state.submitted ? 'open' : ''}><summary>Extra practice: check five claims</summary><p>For each statement, decide whether it is supported, needs correction, or is missing from the sources.</p><form id="evidence-form"><div class="claims">${claims.map((claim, i) => `<fieldset class="claim"><legend><span>0${i + 1}</span>${escape(claim.text)}</legend><div class="choices">${[['supported','Supported'],['correction','Needs correction'],['missing','Not in sources']].map(([value,label]) => `<label><input type="radio" name="claim-${i}" value="${value}" ${state.answers[i] === value ? 'checked' : ''} required>${label}</label>`).join('')}</div>${state.submitted ? `<div class="claim-feedback ${state.answers[i] === claim.correct ? 'correct' : ''}"><strong>${state.answers[i] === claim.correct ? 'Correct.' : 'Recheck this claim.'}</strong> ${escape(claim.explanation)} ${sourceLink(claim.source)}</div>` : ''}</fieldset>`).join('')}</div><div class="actions">${button('check-answers', 'Check my reasoning', 'clipboard-check', 'secondary', 'type="submit"')}<span id="quiz-result" role="status">${state.submitted ? `${claims.filter((c,i) => c.correct === state.answers[i]).length} of 5 judgments correct. Review the source explanations above.` : ''}</span></div></form></details>`;
 }
 function transfer() {
-  return `<p class="lead">Could a new consultant use the brief without asking you to explain it? Point to one claim you checked, one detail you corrected or confirmed, and one question that still needs a manager.</p>
-    <div class="callout"><h2>One change for the next hire</h2><p>If the same issue comes up again, what would you change: a source document, the assistant’s instructions, or the review process?</p></div>
-    <section class="section"><h2>Plan your next test</h2><label class="field-label" for="plan-task">One repeatable task</label><input id="plan-task" data-plan="task" value="${escape(state.plan.task)}" placeholder="For example, preparing a first client meeting"><label class="field-label" for="plan-sources">Approved sources and permission needed</label><textarea id="plan-sources" data-plan="sources" rows="3" placeholder="Which documents are current, and who is allowed to use them?">${escape(state.plan.sources)}</textarea><label class="field-label" for="plan-reviewer">Reviewer and observable success</label><textarea id="plan-reviewer" data-plan="reviewer" rows="3" placeholder="Who checks the result? What would show the task is working?">${escape(state.plan.reviewer)}</textarea><div class="actions">${button('export-plan', 'Download my test plan', 'download', 'primary')}</div><p class="fine">Keep client names and sensitive details out of this practice plan. Your writing stays in this tab and is not sent to a server.</p></section>
+  return `<p class="lead">The Beacon brief tested your onboarding resource. Where did the new consultant still need help? Turn that moment into one instruction any new hire can follow.</p>
+    <div class="callout"><h2>Keep the guidance, not the client details</h2>
+      <p>For the next case, start with the team files and your revised instructions. Leave out Beacon’s record, index, chat and brief.</p>
+      ${ruleField('Revise your instruction without naming a client.')}
+      <div class="actions">${button('export-instructions', 'Download instructions', 'download', 'primary')}${button('copy-prompt', 'Copy instructions', 'copy', 'secondary', 'data-prompt="instructions"')}</div>
+      <p class="fine">${state.mode === 'chatgpt' ? 'Save the revised instructions in Project settings. ' : ''}Who should review them before another hire uses them?</p>
+    </div>
+    <section class="section"><h2>Plan your next test</h2><label class="field-label" for="plan-task">One repeatable task</label><input id="plan-task" data-plan="task" value="${escape(state.plan.task)}" placeholder="For example, preparing a first client meeting"><label class="field-label" for="plan-sources">Approved sources and permission needed</label><textarea id="plan-sources" data-plan="sources" rows="3" placeholder="Which documents are current, and who is allowed to use them?">${escape(state.plan.sources)}</textarea><label class="field-label" for="plan-reviewer">Reviewer and observable success</label><textarea id="plan-reviewer" data-plan="reviewer" rows="3" placeholder="Who will check the result? Did the new hire need fewer explanations?">${escape(state.plan.reviewer)}</textarea><div class="actions">${button('export-plan', 'Download my test plan', 'download', 'primary')}</div><p class="fine">Keep client names and sensitive details out of this practice plan. Your writing stays in this tab and is not sent to a server.</p></section>
     <details class="help"><summary>Before using the assistant with another team</summary><ol class="numbered-list"><li><strong>Test with a second case.</strong><p>Include a missing fact or conflicting document. Check whether the instructions still hold.</p></li><li><strong>Give someone review ownership.</strong><p>Agree who updates the sources, checks outputs, and handles exceptions.</p></li><li><strong>Automate only after the workflow is reliable.</strong><p>The practice folder does not connect to your CRM. Confirm permissions and test any new connection separately.</p></li></ol></details>
     ${state.mode !== 'codex' ? `<section class="section"><h2>Optional: try the same case in Codex</h2><p>Use the same five sources in a local folder and have Codex save the brief for review.</p>${switchTo('codex', 'Set up the Codex exercise', 'setup')}</section>` : ''}`;
 }
@@ -297,7 +316,8 @@ document.addEventListener('click', event => {
     document.querySelector('[data-prompt-preview="draft"]').textContent = promptText('draft');
   }
   if (action === 'load-file') document.querySelector('#brief-file').click();
-  if (action === 'copy-prompt') copy(promptText(el.dataset.prompt));
+  if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt);
+  if (action === 'export-instructions') download('onboarding-instructions.txt', promptText('instructions'));
   if (action === 'download-source') { const s = sources.find(s => s.id === el.dataset.source); download(s.file, s.content); }
   if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five fictional practice files.'); }
   if (action === 'sample') {
@@ -317,6 +337,11 @@ document.addEventListener('click', event => {
   if (action === 'reset') document.querySelector('#reset-dialog').showModal();
 });
 document.addEventListener('input', event => {
+  if (event.target.id === 'manager-rule') {
+    state.rule = event.target.value;
+    const preview = document.querySelector('[data-prompt-preview="instructions"]');
+    if (preview) preview.textContent = promptText('instructions');
+  }
   if (event.target.id === 'draft-text') { state.draft = event.target.value; updateCount(); }
   if (event.target.id === 'review-notes') {
     state.reviewNotes = event.target.value;
@@ -371,7 +396,7 @@ document.querySelector('#cancel-reset').addEventListener('click', () => document
 document.querySelector('#confirm-reset').addEventListener('click', () => {
   writing.clear();
   history.replaceState(null, '', location.pathname);
-  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false, plan: { task: '', sources: '', reviewer: '' } }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
+  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', rule: '', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false, plan: { task: '', sources: '', reviewer: '' } }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
 });
 window.addEventListener('hashchange', () => {
   const path = new URLSearchParams(location.search).get('path');

@@ -57,7 +57,7 @@ Draft for manager review | Fictional practice case
 
 add('Start Here.txt', `COMMON GROUND CONSULTING | ONBOARDING PRACTICE
 
-Your goal: help a new consultant prepare for a first meeting with Beacon IT Repair. The businesses, records and dates in this folder are fictional. Do not add real client information.
+Your goal: test whether reusable onboarding instructions help a new consultant prepare independently. The Beacon IT Repair brief is the test. The businesses, records and dates in this folder are fictional. Do not add real client information.
 
 1. Open the extracted "${projectName}" folder in Codex. Select the folder that contains AGENTS.md, not a subfolder. Start a new local chat there. Codex access is required; the ZIP contains instructions and practice files, not an app. No scripts, live connections or credentials are needed.
 
@@ -75,7 +75,7 @@ ${draftPrompt('codex', 'intake')}
 
 ${revisionPrompt('codex', '')}
 
-6. Reopen the saved file. Check for a correction and an unresolved question. It is still a draft, not a client record. The browser activity and your local folder do not sync.
+6. Reopen the draft. Could the new hire prepare without another walkthrough? In Step 6 on the site, improve one instruction for the next hire and download the instructions separately. Leave the client record and resource index out of the reusable guidance. The browser and local folder do not sync.
 
 Learning site: https://sarahfor.github.io/onboarding-learning-lab/?path=codex#draft`);
 

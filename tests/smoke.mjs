@@ -27,7 +27,7 @@ try {
     await local.goto(new URL(path, import.meta.url).href, { waitUntil: 'commit' });
     await local.locator('.step-link[href="#briefing"][aria-current="step"]').waitFor();
     assert.equal(new URL(local.url()).protocol, 'file:');
-    assert.equal(await local.locator('h1').innerText(), 'Build a first-meeting brief');
+    assert.equal(await local.locator('h1').innerText(), 'Build a reusable onboarding resource');
     assert.equal(await local.locator('#practice-path').inputValue(), 'chatgpt');
     const skip = local.locator('.skip-link');
     const box = await skip.boundingBox();
@@ -101,7 +101,14 @@ try {
   await modePicker.selectOption('chatgpt');
   await page.screenshot({ path: 'test-results/chatgpt-setup.png', fullPage: true });
   await page.locator('[data-prompt="instructions"]').click();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /Keep it under 250 words/);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), instructions);
+  assert.doesNotMatch(instructions, /Beacon|December|ticket details|C-07|status updates/i);
+  const rule = 'Name a contact for anything that needs confirmation.';
+  await page.locator('#manager-rule').fill(rule);
+  await page.locator('[data-prompt="instructions"]').click();
+  const reusable = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(reusable.includes(rule));
+  assert.equal(await page.locator('[data-prompt-preview="instructions"]').innerText(), reusable);
   const downloadEvent = page.waitForEvent('download');
   await page.locator('[data-action="download-pack"]').first().click();
   const download = await downloadEvent;
@@ -129,7 +136,7 @@ try {
   await page.getByRole('link', { name: 'Go to the first prompt' }).click();
   await page.locator('[data-prompt="opener"]').click();
   const starter = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(starter.startsWith(instructions) && starter.endsWith(opener));
+  assert.ok(starter.startsWith(reusable) && starter.endsWith(opener));
   for (const source of sources) assert.ok(starter.includes(source.content.trim()));
   await page.locator('[data-prompt="draft"]').click();
   const plainChat = await page.evaluate(() => navigator.clipboard.readText());
@@ -164,6 +171,21 @@ try {
   await modePicker.selectOption('codex');
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
   assert.match(await page.locator('#review-notes').inputValue(), /Use 8 staff/);
+  await page.locator('a.step-link[href="#transfer"]').click();
+  assert.equal(await page.locator('#manager-rule').inputValue(), rule);
+  const improved = 'For missing links, name the coordinator who can confirm access.';
+  await page.locator('#manager-rule').fill(improved);
+  const resourceDownload = page.waitForEvent('download');
+  await page.locator('[data-action="export-instructions"]').click();
+  const resource = await fs.readFile(await (await resourceDownload).path(), 'utf8');
+  assert.ok(resource.includes(improved) && !resource.includes(rule));
+  assert.doesNotMatch(resource, /Beacon|Use 8 staff|verified claim|C-07|December/i);
+  await page.locator('[data-prompt="instructions"]').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), resource);
+  assert.ok(!await page.evaluate(t => JSON.stringify(localStorage).includes(t), improved));
+  await page.locator('a.step-link[href="#setup"]').click();
+  await modePicker.selectOption('chatgpt');
+  assert.equal(await page.locator('[data-prompt-preview="instructions"]').innerText(), resource);
 
   await page.goto(`${base}#briefing`);
   await modePicker.selectOption('review');
