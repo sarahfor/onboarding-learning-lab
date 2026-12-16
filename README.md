@@ -10,10 +10,10 @@ Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learn
 
 - [ChatGPT project](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup) (default): unzip the source pack, add the five text files to a project and adapt the instructions.
 - [Single ChatGPT chat](https://sarahfor.github.io/onboarding-learning-lab/?path=chat#draft): copy the first prompt with all five fictional sources into a fresh chat. No project or upload needed.
-- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): verify a flagged headcount and edit a prepared sample by hand.
+- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): verify the employee count and apply the correction to a prepared brief.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-Separate the client record (01) from the four team files (02–05). Save the reusable instructions in Step 3. In Step 4, generate a brief with the conflicting staffing entries under “Requires Review.” Review the client context, four suggested questions, useful links and note requirements in chat. In Step 5, check the original CRM, identify the owner's correction and request a targeted revision. Check the new citation and remaining access gap. Download the revised draft with your review notes. For another case, use a clean project with the same guidance and team files. Add only the new client’s CRM snapshot.
+Separate the client record (01) from the four team files (02–05). Save the reusable instructions in Step 3. In Step 4, generate a brief with both staffing entries under “Requires Review.” Review the client context, four suggested questions, useful links and note requirements. In Step 5, check the original CRM and identify the owner's correction. The activity ends when the brief cites 8 employees, removes the review flag and shows the three resolved checklist items. The site uses the learner's confirmation for external edits and updates the practice sample directly in no-account mode.
 
 ## Run and publish
 
@@ -30,8 +30,8 @@ GitHub Pages serves the committed `docs/` directory from `main`. Both dev and bu
 ## Privacy and safety
 
 - No analytics, backend, AI API calls, credentials, or real client records.
-- Only step completion is saved to localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
-- Drafts, locally imported text and review notes stay in browser memory until reset or reload. Downloads are separate copies. No file or chat sync is performed. Copying a prompt and sending it in another app is a separate user action.
+- Only steps 1–4 persist in localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
+- Final-step progress and any pasted or imported text stay in the tab until reset or reload. Downloads are separate copies. No file or chat sync is performed.
 - Learners check the brief against the source files themselves.
 - Source files retain the fixed fictional case dates. Useful Resources lists ten public links contributed by consultants across the organization. The brief should use at most two relevant links with the original URLs and a reason for each. The public pack replaces private Drive links with filenames and calls the question document `Session Question Bank` throughout.
 - The source pack excludes facilitator-only answer notes and the archived procedure. The separate self-check explains its own answers after submission.

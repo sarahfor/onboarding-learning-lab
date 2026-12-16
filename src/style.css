@@ -96,7 +96,6 @@ main { padding: 32px 56px 0; width: 100%; max-width: 1120px; margin: 0 auto; min
 .folder-view small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .folder-view svg { color: var(--blue); margin-top: 2px; }
 .help[open] > summary { margin-bottom: 16px; }
-.help.quiz { margin-top: 25px; }
 .import-row { justify-content: flex-start; margin: 18px 0; font-size: 14px; color: var(--muted); }
 .sidebar-bottom .sidebar-case { line-height: 1.65; }
 .sidebar-case strong { font-size: 14px; color: var(--ink); font-weight: 600; }
@@ -132,18 +131,18 @@ textarea { resize: vertical; min-height: 100px; }
 textarea::placeholder, input::placeholder { color: #7a879a; }
 .field-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 5px; font-size: 12px; color: var(--muted); }
 .over-limit { color: #993414; font-weight: 600; }
-.checklist label { display: flex; align-items: start; gap: 10px; font-size: 13px; margin-bottom: 14px; }
+.checklist { margin: 10px 0 0; }
+.checklist > div { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 14px 0; border-top: 1px solid var(--line); }
+.checklist dd { display: flex; align-items: center; gap: 5px; margin: 0; color: #146440; font-weight: 600; }
+.checklist svg { width: 16px; height: 16px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--blue); width: 17px; height: 17px; flex-shrink: 0; margin-top: 3px; }
 .claim { border: 0; border-top: 1px solid var(--line); padding: 18px 0; margin: 0; min-width: 0; }
 .claim legend { float: left; width: 100%; font-size: 14px; font-weight: 500; padding: 0; margin-bottom: 13px; color: var(--ink); }
-.claim legend span { color: var(--blue); margin-right: 13px; font-size: 12px; }
 .choices { display: flex; gap: 20px; flex-wrap: wrap; clear: both; }
 .choices label { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .choices input { margin: 0; }
 .claim-feedback { background: var(--wash); border-left: 2px solid #8b9db9; margin: 15px 0 0; padding: 14px; font-size: 13px; }
 .claim-feedback.correct { border-left-color: var(--blue); }
-.claim-feedback .text-link { display: flex; margin-top: 7px; font-size: 12px; }
-#quiz-result { font-size: 13px; color: var(--muted); }
 .step-footer { margin-top: 40px; border-top: 1px solid var(--line); padding: 24px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; }
 .completion-check { display: flex; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); }
 .completion-check input { margin: 0; }

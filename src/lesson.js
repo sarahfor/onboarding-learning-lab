@@ -6,7 +6,17 @@ export const focuses = {
   checklist: 'Intake checklist',
 };
 
-const reviewRequest = 'After the brief, ask me in chat to review Client Context, Suggested Questions, Useful Resources and First-Session Note. Ask what I would correct, refine or expand. Wait for my feedback before revising.';
+export const checklist = [
+  ['Employee count verified', 'Resolved'],
+  ['Client overview provided', 'Resolved'],
+  ['Relevant questions and resources provided', 'Resolved'],
+];
+export const checklistText = checklist.map(([item, status]) => `- ${item}: ${status}`).join('\n');
+const finish = `End the updated brief with exactly this checklist, then stop. Do not add commentary, questions or next steps.
+
+Checklist
+${checklistText}`;
+const reviewRequest = 'After the first draft only, ask me in chat to review Client Context, Suggested Questions, Useful Resources and First-Session Note, then verify the employee count against the CRM. Wait for my confirmation.';
 
 export const instructions = `Help a new consultant prepare for a first meeting. Use only the assigned client's CRM snapshot for client facts. Use the other four files for guidance. If a required file is missing, stop and ask for it.
 
@@ -15,21 +25,21 @@ Ask me to choose the meeting focus before drafting. Write a one-page brief under
 - Suggested Questions: Adapt four questions from the Session Question Bank. Keep their category labels.
 - Useful Resources: Choose up to two resources from the team’s list that address a stated need. Give the original URL and explain why each fits. If none fit, omit the links. Do not recommend financial products or give individualized tax advice.
 - First-Session Note: Use the procedure and note template to list what to record and when it is due. Do not invent meeting outcomes.
-- Requires Review: Include this section only for specific conflicts or missing details. Cite each dated entry. Keep disputed facts out of Client Context until a person checks the source and confirms the correction. A newer date alone is not proof.
+- Requires Review (first draft only): Show only the conflicting employee counts, their dates and the CRM filename. Keep the count out of Client Context until I verify the correction. Do not add other review items.
 
-Cite filenames and dates or versions. Use headings and bullets, not tables. Leave out approval fields and status messages. Never invent facts, links or procedures, change source files or take external actions.
+Cite filenames and dates or versions. Use headings and bullets. Never invent facts, links or procedures, edit sources or take external actions.
 
 ${reviewRequest}
 
-Check any proposed change against its source. If unsupported, ask for clarification. Otherwise, update only the confirmed detail, cite it and remove only its flag. Leave unresolved issues in place. If no issues remain, omit Requires Review.`;
+Check my answer against the owner’s explicit correction, not just the newer date. If it does not match, ask me to recheck the CRM. Once confirmed, add the count and dated citation to Client Context, remove Requires Review and keep the rest of the brief intact. ${finish}`;
 
-export const opener = `I'm preparing for my first meeting with Beacon IT Repair. Use the five practice files. Compare the dated CRM entries about staffing. Under "Requires Review", show both entries with dates and the source filename. Ask me to verify the headcount. Flag any missing meeting details separately. Ask me to choose between missing ticket details and the intake checklist, then wait before drafting.`;
+export const opener = `I'm preparing for my first meeting with Beacon IT Repair. Use the five practice files. Under "Requires Review", show only the two employee counts with their dates and CRM filename. Ask me to choose between missing ticket details and the intake checklist, then wait before drafting.`;
 
 export function draftPrompt(mode, focus) {
   const destination = mode === 'codex'
     ? `Use the blank template in "${briefPath}". Save the draft there and show it in this chat. Leave the source files unchanged.`
     : mode === 'chat' ? 'Show the draft here in this chat.' : 'Show the draft here in our project chat.';
-  return `Focus on ${focus === 'checklist' ? 'the intake checklist' : focuses[focus].toLowerCase()}. Draft Beacon IT Repair's first-session brief under 250 words. I haven't confirmed the employee count yet. Keep both dated counts only under "Requires Review" and ask me to verify them. Keep missing meeting access as a separate open item. Choose up to two links from Useful Resources. Include the original URLs and explain why they fit. Use bullets, not tables or status fields. ${reviewRequest}
+  return `Focus on ${focus === 'checklist' ? 'the intake checklist' : focuses[focus].toLowerCase()}. Draft Beacon IT Repair's first-session brief under 250 words. Keep both dated employee counts only under "Requires Review" until I confirm the correction. Include up to two relevant links from Useful Resources with their original URLs and why they fit. Use bullets. ${reviewRequest}
 
 ${destination}`;
 }
@@ -40,7 +50,7 @@ export function revisionPrompt(mode) {
   const destination = mode === 'codex'
     ? `Update only "${briefPath}" and show the revised brief in this chat.`
     : 'Show the complete revised brief in this chat. If you cannot edit the document directly, provide the replacement text without claiming the file changed.';
-  return `${confirmation} Update client context in the existing brief with this count and its dated CRM citation. Remove only the headcount flag from "Requires Review". Leave the missing meeting link open. Keep all other wording and citations unchanged. Do not edit the sources.
+  return `${confirmation} Add the verified count and dated CRM citation to Client Context. Remove the entire "Requires Review" section. Keep the rest of the brief unchanged and under 250 words. Do not edit the sources.
 
-${destination}`;
+${destination} ${finish}`;
 }

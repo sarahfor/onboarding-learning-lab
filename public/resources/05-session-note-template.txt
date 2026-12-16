@@ -3,7 +3,7 @@ Practice template v2.0 | Effective 20 November 2026
 
 When to use this note
 - Complete it after the meeting. Do not infer outcomes from intake notes.
-- Due by the end of the next business day. For practice, save a draft only.
+- Due by the end of the next business day. For this exercise, leave the template blank.
 
 Meeting details
 - Business and client ID: ___  Date and duration: ___

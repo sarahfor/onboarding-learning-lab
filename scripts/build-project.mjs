@@ -31,10 +31,10 @@ ${locations.join('\n')}
 
 - Keep the first reply brief. Do not write any file on that turn. Do not offer to install software or request access to other systems.
 - The learner chooses the focus. Use that choice to adapt the questions, not to invent a diagnosis or a decision the client made.
-- For policy, use the current procedure and its effective date. For client facts, check dated corrections in the CRM snapshot. Flag any unresolved conflict. Never infer a meeting outcome or complete the post-session note.
+- For policy, use the current procedure and its effective date. For client facts, check the owner's dated CRM correction. Never infer meeting outcomes or complete the post-session note.
 - Only write to "${briefPath}", after the learner explicitly requests a draft or revision. Use the template headings where applicable. Remove placeholders. Show the brief in chat. A request for a draft is not confirmation of the headcount. If the file already contains work, ask before replacing it unless the learner has requested a revision of that work.
 - If you cannot save the file, say so and give the learner the draft in chat. Do not claim a successful write without checking it.
-- Keep feedback questions in chat, outside the saved brief. Ask the learner to verify the headcount against its source. On revision, explain what changed separately from the brief. Never edit the sources, this file or the start guide.`);
+- Keep first-draft questions in chat, outside the saved brief. Once the learner confirms the correction, end both the written brief and the response with the three checklist items above. Never edit the sources, this file or the start guide.`);
 
 add(briefPath, `# First-session brief
 
@@ -53,7 +53,7 @@ Fictional practice case
 [What to record after the meeting and when it is due.]
 
 ## Requires Review
-[Cite the differing values and dates. List missing meeting access separately.]
+[First draft only: cite both employee counts with dates and CRM filename. On confirmation, remove this section and add the final checklist after Sources.]
 
 ## Sources
 [Filenames and dates or versions. Only use links if supplied.]`);
@@ -76,11 +76,7 @@ ${draftPrompt('codex', 'intake')}
 
 5. Only after checking the source, send this confirmation in the same chat if it matches your finding:
 
-${revisionPrompt('codex')}
-
-Reopen the brief. Check the count and dated citation, confirm the headcount flag is gone and the missing link is still open. Everything else should be unchanged. Reuse team files 02–05 with the next client in a clean folder. The browser and local folder do not sync.
-
-Learning site: https://sarahfor.github.io/onboarding-learning-lab/?path=codex#draft`);
+${revisionPrompt('codex')}`);
 
 const output = new URL('../public/downloads/', import.meta.url);
 await mkdir(output, { recursive: true });

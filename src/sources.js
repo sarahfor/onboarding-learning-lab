@@ -11,9 +11,6 @@ const crmSections = [
     'Repair tickets often lack essential information.',
     'The owner wants a standardized intake checklist.',
   ]],
-  ['Missing information', [
-    'No meeting link was provided for the first consultation.',
-  ]],
 ];
 
 // The preview, copied prompts and downloads share the same headings and bullets.
@@ -104,13 +101,14 @@ const files = [
     record: 'Practice SOP v2.0 | Effective 20 November 2026 | Replaces v1.0',
     sections: [
       ['Before the meeting', [
-        'The intake coordinator assigns the client and confirms access.',
+        'The intake coordinator assigns the client to a consultant.',
         'Check the latest CRM record and current team files.',
         'Choose four questions from the Session Question Bank.',
       ]],
       ['Check the brief', [
         'Use only the five practice files. Cite filenames and dates. Label estimates.',
-        'Flag specific gaps or conflicts under “Requires Review.” Check the source before confirming a correction.',
+        'Under “Requires Review,” show only the two dated employee counts. Confirm the owner’s correction in the CRM.',
+        'Update Client Context with the count and dated citation. Remove “Requires Review” and end with the final checklist.',
         'Never share passwords or enter real client data in this exercise.',
       ]],
       ['During the meeting', [
@@ -120,7 +118,7 @@ const files = [
       ['After the meeting', [
         'Use the template. The CRM note is due by the end of the next business day.',
         'Record the client’s goal, findings, open questions and next action with an owner and due date.',
-        'For practice, save a draft only. Do not submit it to a live CRM.',
+        'For this exercise, describe the note requirements only. Do not write or submit a note.',
       ]],
     ],
   },
@@ -135,7 +133,7 @@ const files = [
     sections: [
       ['When to use this note', [
         'Complete it after the meeting. Do not infer outcomes from intake notes.',
-        'Due by the end of the next business day. For practice, save a draft only.',
+        'Due by the end of the next business day. For this exercise, leave the template blank.',
       ]],
       ['Meeting details', [
         'Business and client ID: ___  Date and duration: ___',

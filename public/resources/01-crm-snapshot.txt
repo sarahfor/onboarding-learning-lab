@@ -12,6 +12,3 @@ Company overview
 Current challenge
 - Repair tickets often lack essential information.
 - The owner wants a standardized intake checklist.
-
-Missing information
-- No meeting link was provided for the first consultation.
