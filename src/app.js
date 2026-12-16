@@ -23,7 +23,7 @@ const state = {
   completed: Array.isArray(saved.completed) ? saved.completed.filter(id => steps.some(s => s.id === id)) : [],
   mode: validPath(pathParam) ? pathParam : defaultMode,
   focus: 'intake',
-  draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false,
+  draft: '', headcount: '', reviewNotes: '', checks: {}, answers: {}, submitted: false,
 };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -38,7 +38,7 @@ function promptText(key) {
       if (state.mode === 'chat') return [instructions, 'Practice sources (fictional case, real public resources):', caseFiles, opener].join('\n\n');
       return opener;
     case 'draft': return draftPrompt(state.mode, state.focus);
-    case 'revise': return revisionPrompt(state.mode, state.reviewNotes);
+    case 'revise': return revisionPrompt(state.mode);
   }
 }
 const switchTo = (mode, label, route = '') => `<button type="button" class="text-link" data-action="mode" data-mode="${mode}" data-route="${route}">${label}</button>`;
@@ -53,9 +53,10 @@ function stepTitle(step) {
   if (step.id === 'setup' && state.mode === 'chat') return 'Try the instructions in one chat';
   return step.title;
 }
-const sampleDraft = `DRAFT FOR REVIEW - contains deliberate errors
+const sampleDraft = `Beacon IT Repair | Draft for manager review
 
-Beacon IT Repair has six employees. Repair tickets often reach technicians without key details. The owner wants a standardized intake checklist.
+Client context
+Repair tickets often reach technicians without key details. The owner wants a standardized intake checklist.
 
 Suggested questions
 - Workflow: Can you walk me through a recent repair ticket?
@@ -68,12 +69,13 @@ ASQ Process Mapping: Trace a repair ticket from the front desk to a technician t
 https://asq.org/quality-resources/flowchart
 
 Preparation and next steps
-Review the CRM snapshot and the onboarding procedure. Submit the first note within five business days.
+Review the CRM snapshot and the onboarding procedure. Draft the first note by the end of the next business day. The onboarding manager reviews it.
 
-Confirm with the manager
-The first meeting link is missing. Who can confirm access?
+Requires Review
+- Employee count: 01-crm-snapshot.txt lists 6 employees on 24 November and 8 on 30 November. Which entry should I use?
+- Meeting access: The link is missing. Ask the intake coordinator to confirm access.
 
-Sources: 01-crm-snapshot.txt; 02-resource-index.txt; 03-session-question-bank.txt; 04-onboarding-sop.txt; 05-session-note-template.txt.`;
+Sources: 01-crm-snapshot.txt (1 Dec); 02-resource-index.txt (2 Dec); 03-session-question-bank.txt (v3.0); 04-onboarding-sop.txt (v2.0); 05-session-note-template.txt (v2.0).`;
 const claims = [
   { text: 'Beacon has eight staff.', correct: 'supported', source: 'crm', explanation: 'The 30 November correction supersedes the earlier six-person count.' },
   { text: 'The CRM includes the first meeting link.', correct: 'correction', source: 'crm', explanation: 'The CRM says the link is missing. The onboarding procedure says the intake coordinator confirms access.' },
@@ -83,7 +85,8 @@ const claims = [
 ];
 const checklist = [
   ['independent', 'Next steps are clear.'],
-  ['facts', 'Facts match the CRM.'],
+  ['facts', 'Client context cites the verified count and dated correction.'],
+  ['flags', 'Only the headcount flag was removed. The missing meeting link is still open.'],
   ['questions', 'Suggested questions come from the Session Question Bank.'],
   ['sources', 'Up to two links match Useful Resources. Each addresses a client need.'],
   ['procedure', 'Note deadline and reviewer match the procedure.'],
@@ -123,7 +126,7 @@ function briefing() {
   const intro = {
     chatgpt: 'Save your guidance in a ChatGPT project. Test it with a one-page brief for a new consultant’s first meeting.',
     chat: 'Write reusable instructions. Test them with a first-session brief in one chat.',
-    review: 'Check a sample brief. Write one instruction that would help the next hire.',
+    review: 'Check a flagged headcount against the CRM and revise the sample brief by hand.',
     codex: 'Test the onboarding instructions in Codex. Improve one instruction for the next hire.',
   };
   const reviewing = state.mode === 'review';
@@ -189,38 +192,48 @@ function setup() {
     <div class="actions">${button('download-pack', 'Download sources only', 'download')}</div>`;
 }
 function draft() {
-  if (state.mode === 'review') return `<p class="lead">Find one error and one missing instruction.</p>
+  if (state.mode === 'review') return `<p class="lead">Read “Requires Review.” Which item can you resolve from the CRM?</p>
     <section class="prompt-block"><div class="prompt-heading"><span>${icon('file-text')}Practice draft</span>${button('resources','Check sources','folder-open','small')}</div><pre>${escape(sampleDraft)}</pre></section>
     <div class="actions"><a class="button primary" href="#review">${icon('file-text')}Edit the practice draft</a></div>`;
   const chatContext = { codex: 'your local Codex chat', chatgpt: 'the same project chat', chat: 'one ChatGPT conversation' }[state.mode];
   return `<p class="lead">Send both prompts in ${chatContext}, one at a time.</p>
-    ${promptBlock('opener', '1. Ask for one fact and one gap')}
+    ${promptBlock('opener', '1. Flag conflicting CRM entries')}
     <section><h2>2. Choose a meeting focus</h2>
-      <p>Check one fact in the ${sourceLink('crm', 'CRM snapshot')}. Which links from ${sourceLink('index', 'Useful Resources')} fit?</p>
+      <p>Leave the employee count unconfirmed for now.</p>
       <div class="focus-options" role="group" aria-label="Meeting focus">${Object.entries(focuses).map(([key,label])=>`<button data-action="focus" data-focus="${key}" aria-pressed="${state.focus === key}">${label}</button>`).join('')}</div>
-      ${promptBlock('draft', '3. Request the one-page brief')}</section>
-    <p>${state.mode === 'codex' ? `Load <strong>${briefPath}</strong> in Step 5.` : 'Copy the brief for Step 5.'}</p>`;
+      ${promptBlock('draft', '3. Draft the one-page brief')}</section>
+    <p>Look for both dated counts under “Requires Review.” Keep the draft open for Step 5.</p>`;
+}
+function reviewAction() {
+  if (!state.headcount) return '';
+  if (state.headcount === '6') return '<p class="claim-feedback">That was the first report. Check what the owner corrected on 30 November.</p>';
+  const action = state.mode === 'review'
+    ? '<p>Edit the sample below. Cite the correction in client context and remove only the headcount flag.</p>'
+    : promptBlock('revise', `Send the confirmation in the same ${chatName()} chat`);
+  return `<p class="claim-feedback correct">The owner explicitly corrected the count to 8 on 30 November.</p>${action}`;
 }
 function review() {
   const reviewing = state.mode === 'review';
   const codex = state.mode === 'codex';
-  const revise = reviewing ? `<p>Correct the sample above. Explain one change.</p>`
-    : `${promptBlock('revise', `Send your notes in the same ${chatName()} chat`)}
-      <p>${codex ? 'Reload the revised file or paste it above.' : 'Replace the draft above with the revised brief.'}</p>`;
-  return `<p class="lead">Could a new hire prepare without asking you for help?</p>
-    <div class="start-band">
-      <div><h2>Six staff or eight?</h2><p>Which November entry supports your answer?</p></div>
-      ${button('source', 'Open CRM record', 'file-text', 'secondary', 'data-source="crm"')}
-    </div>
-    <div class="section-heading"><h2>1. Check the brief</h2>${button('resources', 'Open sources', 'folder-open')}</div>
+  return `<p class="lead">Find the employee count under “Requires Review.”</p>
+    <div class="section-heading"><h2>1. Verify the count</h2>${button('source', 'Open CRM record', 'file-text', 'secondary', 'data-source="crm"')}</div>
+    <fieldset class="claim"><legend>Which entry corrects the other?</legend>
+      <div class="choices">${[['6','24 November'], ['8','30 November']].map(([count,date]) =>
+        `<label><input type="radio" name="headcount" value="${count}" ${state.headcount === count ? 'checked' : ''}>${date}: ${count} employees</label>`).join('')}</div>
+      <div id="confirmation" aria-live="polite">${reviewAction()}</div>
+    </fieldset>
+    <div class="section-heading"><h2>2. Update the brief</h2>${button('resources', 'Open sources', 'folder-open')}</div>
     ${codex ? `<div class="import-row"><button class="button secondary" data-action="load-file">${icon('file-up')}Load brief from folder</button><input type="file" accept=".md,.txt" hidden id="brief-file"><span>Working Documents / First-Session Brief.md</span></div>` : ''}
-    <label class="field-label" for="draft-text">${reviewing ? 'Practice draft · edit the errors directly' : codex ? 'Your brief · or paste it here' : 'Paste the brief from ChatGPT'}</label>
+    <label class="field-label" for="draft-text">${reviewing ? 'Edit the practice draft' : codex ? 'Reload the revised file or paste it here' : 'Paste the revised brief from ChatGPT'}</label>
     <textarea id="draft-text" rows="6" placeholder="Fictional case only.">${escape(state.draft)}</textarea>
     <div class="field-meta"><span id="word-count" aria-live="polite"></span>${reviewing ? button('sample', 'Restore practice draft', 'file-text', 'small') : '<span>Download before reloading.</span>'}</div>
-    <label class="field-label" for="review-notes">What would you correct or confirm?</label>
-    <textarea id="review-notes" rows="3" placeholder="Name one claim and the source you checked.">${escape(state.reviewNotes)}</textarea>
-    <details class="help"><summary>Full review checklist</summary><div class="checklist">${checklist.map(([id, label]) => `<label><input type="checkbox" data-check="${id}" ${state.checks[id] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div></details>
-    <section class="section"><h2>2. Revise the brief</h2>${revise}
+    <section class="section"><h2>3. Check what changed</h2>
+      <p>Check the count and its citation. Only the staffing flag should be gone. Is the missing link still open?</p>
+      <details class="help"><summary>Full review checklist and notes</summary>
+        <div class="checklist">${checklist.map(([id, label]) => `<label><input type="checkbox" data-check="${id}" ${state.checks[id] ? 'checked' : ''}><span>${label}</span></label>`).join('')}</div>
+        <label class="field-label" for="review-notes">Your notes for the download (optional)</label>
+        <textarea id="review-notes" rows="2" placeholder="Record what you checked.">${escape(state.reviewNotes)}</textarea>
+      </details>
       ${button('export-work', 'Download brief and review notes', 'download', 'primary')}
       <p class="fine">Draft for manager review. Nothing is submitted.</p>
     </section>
@@ -231,8 +244,8 @@ const views = [briefing, reviewSources, setup, draft, review];
 const writing = new Map();
 function selectMode(mode) {
   if (mode === state.mode) return;
-  writing.set(state.mode, { draft: state.draft, reviewNotes: state.reviewNotes, checks: state.checks });
-  Object.assign(state, writing.get(mode) || { draft: mode === 'review' ? sampleDraft : '', reviewNotes: '', checks: {} });
+  writing.set(state.mode, { draft: state.draft, headcount: state.headcount, reviewNotes: state.reviewNotes, checks: state.checks });
+  Object.assign(state, writing.get(mode) || { draft: mode === 'review' ? sampleDraft : '', headcount: '', reviewNotes: '', checks: {} });
   state.mode = mode;
 }
 function changePath(mode, route) {
@@ -306,7 +319,7 @@ document.addEventListener('click', event => {
   if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
   if (action === 'sample') {
     if (state.draft.trim() && state.draft !== sampleDraft && !window.confirm('Replace the writing in this tab with the practice draft? Download your work first.')) return;
-    state.draft = sampleDraft; state.checks = {};
+    state.draft = sampleDraft; state.checks = {}; state.headcount = '';
     render(); document.querySelector('#draft-text').focus(); toast('Practice draft restored.');
   }
   if (action === 'export-work') {
@@ -318,13 +331,14 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('input', event => {
   if (event.target.id === 'draft-text') { state.draft = event.target.value; updateCount(); }
-  if (event.target.id === 'review-notes') {
-    state.reviewNotes = event.target.value;
-    const preview = document.querySelector('[data-prompt-preview="revise"]');
-    if (preview) preview.textContent = promptText('revise');
-  }
+  if (event.target.id === 'review-notes') state.reviewNotes = event.target.value;
 });
 document.addEventListener('change', async event => {
+  if (event.target.name === 'headcount') {
+    state.headcount = event.target.value;
+    document.querySelector('#confirmation').innerHTML = reviewAction();
+    paintIcons();
+  }
   if (event.target.id === 'brief-file') {
     const file = event.target.files[0];
     if (!file) return;
@@ -369,7 +383,7 @@ document.querySelector('#cancel-reset').addEventListener('click', () => document
 document.querySelector('#confirm-reset').addEventListener('click', () => {
   writing.clear();
   history.replaceState(null, '', location.pathname);
-  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
+  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', draft: '', headcount: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
 });
 // Back and Forward can change the practice path without changing the fragment.
 window.addEventListener('popstate', () => {

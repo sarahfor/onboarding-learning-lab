@@ -17,6 +17,28 @@ page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const routes = ['briefing', 'sources', 'setup', 'draft', 'review'];
+const checkConfirmation = async (mode) => {
+  const copy = page.locator('[data-prompt="revise"]');
+  assert.equal(await copy.count(), 0);
+  await page.getByRole('radio', { name: '24 November: 6 employees' }).check();
+  assert.match(await page.locator('#confirmation').innerText(), /first report/);
+  assert.equal(await copy.count(), 0);
+  await page.getByRole('radio', { name: '30 November: 8 employees' }).check();
+  if (mode === 'review') {
+    assert.match(await page.locator('#confirmation').innerText(), /Edit the sample/);
+    assert.equal(await copy.count(), 0);
+    return;
+  }
+  await copy.click();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(prompt, /30 November correction in 01-crm-snapshot.txt: Beacon IT Repair has 8 employees/);
+  assert.match(prompt, /Remove only the headcount flag/);
+  assert.match(prompt, /Leave the missing meeting link open/);
+  assert.match(prompt, /Keep all other wording, citations and the draft status unchanged/);
+  assert.equal(prompt.includes(briefPath), mode === 'codex');
+  assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), prompt);
+  return prompt;
+};
 const checkOverflow = async () => {
   await checkNoPicker(page);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow');
@@ -94,6 +116,9 @@ try {
     assert.doesNotMatch(file.content, /Beacon|BIR-026|IC-02|C-07|30 November|8 staff|40 work orders/i);
   }
   assert.match(instructions, /only the assigned client's CRM snapshot for client facts/);
+  assert.match(instructions, /Requires Review.*until a person checks the source/);
+  assert.doesNotMatch(instructions, /November|8 employees|Beacon/);
+  assert.match(opener, /both entries with dates/);
   assert.match(instructions, /Useful Resources.*approved for client use.*up to two resources.*original URL.*explain.*If none fit/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
@@ -140,6 +165,7 @@ try {
   assert.equal(Object.keys(files).length, 8);
   assert.ok(read('AGENTS.md').includes(instructions));
   assert.ok(read('Start Here.txt').includes(opener));
+  assert.match(read(briefPath), /## Requires Review/);
   assert.doesNotMatch(read('Start Here.txt'), /Step 6/i);
   assert.match(read(briefPath), /Draft for manager review/);
   for (const source of sources) {
@@ -181,6 +207,9 @@ try {
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), opener);
   await page.locator('[data-prompt="draft"]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /project chat/);
+  await page.locator('a.step-link[href="#review"]').click();
+  await checkConfirmation('chatgpt');
+  await page.screenshot({ path: 'test-results/confirmed.png', fullPage: true });
   await page.locator('a.step-link[href="#setup"]').click();
   await page.locator('[data-mode="chat"]').click();
   await page.getByRole('link', { name: 'Go to the first prompt' }).click();
@@ -191,6 +220,9 @@ try {
   await page.locator('[data-prompt="draft"]').click();
   const plainChat = await page.evaluate(() => navigator.clipboard.readText());
   assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
+  assert.match(plainChat, /Keep both dated counts only under "Requires Review"/);
+  await page.locator('a.step-link[href="#review"]').click();
+  await checkConfirmation('chat');
   await page.goto(`${base}?path=codex#draft`);
   await page.locator('[data-focus="checklist"]').click();
   await page.locator('[data-prompt="draft"]').click();
@@ -210,16 +242,14 @@ try {
   await page.locator('#brief-file').setInputFiles({ ...sample, name: 'wrong.zip' });
   assert.match(await page.locator('#toast').textContent(), /Markdown or text/);
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
+  await page.getByText('Full review checklist and notes').click();
   await page.locator('#review-notes').fill('Use 8 staff; flag the missing meeting link.');
-  await page.locator('[data-prompt="revise"]').click();
-  const revision = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(revision.includes(briefPath));
-  assert.match(revision, /Use 8 staff/);
-  assert.match(revision, /at most two relevant links/);
-  assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), revision);
+  const revision = await checkConfirmation('codex');
+  assert.ok(read('Start Here.txt').includes(revision));
+  assert.doesNotMatch(revision, /Use 8 staff/);
   await page.locator('a.step-link[href="#briefing"]').click();
   await page.locator('[data-mode="review"]').click();
-  assert.match(await page.locator('.prompt-block pre').innerText(), /deliberate errors/);
+  assert.match(await page.locator('.prompt-block pre').innerText(), /Requires Review/);
   assert.equal(await page.locator('[data-prompt]').count(), 0);
   await page.goBack();
   await page.locator('.step-link[href="#briefing"].active').waitFor();
@@ -243,8 +273,12 @@ try {
   await page.locator('a.step-link[href="#draft"]').click();
   await page.getByRole('link', { name: 'Edit the practice draft' }).click();
   await page.waitForURL(url => url.hash === '#review');
-  assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
+  const practice = await page.locator('#draft-text').inputValue();
+  assert.match(practice, /Requires Review[\s\S]*6 employees on 24 November and 8 on 30 November/);
+  assert.doesNotMatch(practice.split('Requires Review')[0], /six employees|eight employees|\d employees/);
+  await checkConfirmation('review');
   await page.locator('#draft-text').fill('Verified practice content.');
+  await page.getByText('Full review checklist and notes').click();
   await page.locator('#review-notes').fill('Use 8 staff; flag the missing meeting link.');
   await page.locator('details.quiz summary').click();
   const values = ['supported', 'correction', 'correction', 'missing', 'supported'];

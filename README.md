@@ -10,10 +10,10 @@ Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learn
 
 - [ChatGPT project](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup) (default): unzip the source pack, add the five text files to a project and adapt the instructions.
 - [Single ChatGPT chat](https://sarahfor.github.io/onboarding-learning-lab/?path=chat#draft): copy the first prompt with all five fictional sources into a fresh chat. No project or upload needed.
-- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample.
+- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): verify a flagged headcount and edit a prepared sample by hand.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-In Step 2, separate the CRM snapshot (01) from the four shared files: Useful Resources, question bank, procedure and note template (02–05). Capture a recurring instruction in Step 3. Can a new hire use the brief without a walkthrough? In Step 5, check the staff count, revise the brief and download it with your review notes. For another case, use a clean project with the same guidance and team files. Add only the new client’s CRM snapshot.
+Separate the client record (01) from the four team files (02–05). Save the reusable instructions in Step 3. In Step 4, generate a brief with the conflicting staffing entries under “Requires Review.” In Step 5, check the original CRM, identify the owner's correction and request a targeted revision. Check the new citation and remaining access gap. Download the revised draft with your review notes. For another case, use a clean project with the same guidance and team files. Add only the new client’s CRM snapshot.
 
 ## Run and publish
 

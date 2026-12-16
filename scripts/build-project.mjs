@@ -32,7 +32,7 @@ ${locations.join('\n')}
 - Keep the first reply brief. Do not write any file on that turn. Do not offer to install software or request access to other systems.
 - The learner chooses the focus. Use that choice to adapt the questions, not to invent a diagnosis or a decision the client made.
 - For policy, use approval status and effective version. For client facts, check dated corrections in the CRM snapshot. Flag any unresolved conflict. Never infer a meeting outcome or complete the post-session note.
-- Only write to "${briefPath}", after the learner explicitly requests a draft or revision. Keep the headings, remove the placeholders and show the brief in chat. If the file already contains work, ask before replacing it unless the learner has requested a revision of that work.
+- Only write to "${briefPath}", after the learner explicitly requests a draft or revision. Keep the headings, remove the placeholders and show the brief in chat. A request for a draft is not confirmation of the headcount. If the file already contains work, ask before replacing it unless the learner has requested a revision of that work.
 - If you cannot save the file, say so and give the learner the draft in chat. Do not claim a successful write without checking it.
 - After a draft, ask the learner to check a claim against its source. On revision, explain what changed separately from the brief. Never edit the sources, this file or the start guide.`);
 
@@ -41,7 +41,7 @@ add(briefPath, `# First-session brief
 Draft for manager review | Fictional practice case
 
 ## Client context
-[Meeting objective, current headcount and the client’s challenge.]
+[Meeting objective and client challenge. Add a headcount only after confirmation.]
 
 ## Suggested questions
 [Four open questions with their question-bank categories.]
@@ -49,8 +49,8 @@ Draft for manager review | Fictional practice case
 ## Resources and first note
 [Up to two relevant links from Useful Resources, each with its original URL and why it helps. Omit unrelated links. Include the note deadline and reviewer.]
 
-## Confirm with the manager
-[Open questions, missing access and unresolved conflicts.]
+## Requires Review
+[Cite the differing values and dates. List missing meeting access separately.]
 
 ## Sources
 [Filenames and dates or versions. Only use links if supplied.]`);
@@ -69,13 +69,13 @@ ${opener}
 
 ${draftPrompt('codex', 'intake')}
 
-4. Open the draft and compare it with the original files. Check the headcount, missing access, note deadline and reviewer. For each client link, check the original URL and explain why it fits. What still needs a person to confirm?
+4. Open the brief and the CRM snapshot. Compare both staffing entries under "Requires Review". Which entry explicitly corrects the other? Check that no count appears as fact yet.
 
-5. Replace the bracketed line with your own feedback. Send this in the same chat:
+5. Only after checking the source, send this confirmation in the same chat if it matches your finding:
 
-${revisionPrompt('codex', '')}
+${revisionPrompt('codex')}
 
-Reopen the revised draft in Step 5. Could the new hire prepare without another walkthrough? Reuse the team files (02–05), including Useful Resources. For a different practice case, start with a clean folder and add only that client's CRM snapshot (01). The browser and local folder do not sync.
+Reopen the brief. Check the count and dated citation, confirm the headcount flag is gone and the missing link is still open. Everything else should be unchanged. Reuse team files 02–05 with the next client in a clean folder. The browser and local folder do not sync.
 
 Learning site: https://sarahfor.github.io/onboarding-learning-lab/?path=codex#draft`);
 
