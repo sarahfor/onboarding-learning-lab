@@ -196,12 +196,10 @@ dialog::backdrop { background: #16263a75; }
 .email-sample { margin-bottom: 20px; }
 .email-sample summary { color: var(--blue); }
 .template-block { --copy-width: 155px; position: relative; margin: 16px 0; }
-.template-block summary, .source-record .template-block h4 {
+.source-record .template-block h4 {
   margin: 0; padding: 9px calc(var(--copy-width) + 8px) 9px 0; min-height: 44px;
   color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.5;
 }
-.template-block summary { cursor: pointer; }
-.template-block summary::marker { color: var(--blue); }
 .template-block .button { position: absolute; right: 0; top: 2px; width: var(--copy-width); white-space: nowrap; }
 .template-block pre { margin-block: 10px; }
 @media (max-width: 560px) {

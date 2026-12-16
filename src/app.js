@@ -91,11 +91,9 @@ function promptBlock(key, title) {
     ${key === 'email' ? preview : `<details><summary>${previewLabel}</summary>${preview}</details>`}
   </section>`;
 }
-function templateBlock(expanded = false) {
-  const text = `<pre>${escape(emailTemplate)}</pre>`;
+function templateBlock() {
   return `<div class="template-block">
-    ${expanded ? `<h4>Client email template</h4>${text}` :
-      `<details><summary>Client email template</summary>${text}</details>`}
+    <h4>Client email template</h4><pre>${escape(emailTemplate)}</pre>
     ${button('copy-template', '<span>Copy template</span>', 'copy', 'small', 'aria-live="polite"')}
   </div>`;
 }
@@ -296,7 +294,6 @@ function clientEmail() {
   return `<section class="review-main">
       <p class="review-intro">${practice ? 'Read the prompt, then compare the sample draft with the updated brief and CRM.' : `After updating the brief, paste this prompt into the same ${chatName()} chat.`}</p>
       ${promptBlock('email', 'Client email prompt')}
-      ${templateBlock()}
       ${practice ? `<details class="help email-sample"><summary>View sample draft</summary><pre class="email-copy">${escape(sampleEmail())}</pre></details>` : ''}
       <p class="email-close">${icon('flag')}Review the email</p>
     </section>`;
@@ -351,7 +348,7 @@ function sourceView(source) {
     ${source.introduction ? `<p class="source-intro">${escape(source.introduction)}</p>` : ''}
     ${source.sections.map(([heading, items]) => `<h4>${escape(heading)}</h4>
       <ul>${items.map(item => `<li>${sourceItem(item)}</li>`).join('')}</ul>`).join('')}
-    ${source.emailTemplate ? templateBlock(true) : ''}
+    ${source.emailTemplate ? templateBlock() : ''}
   </article>`;
 }
 

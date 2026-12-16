@@ -103,13 +103,7 @@ const checkEmail = async (mode) => {
   if (mode === 'chatgpt' || mode === 'review') {
     await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
   }
-  await checkTemplateCopy(page.locator('main'));
-  const template = page.locator('main .template-block');
-  assert.equal(await template.locator('pre').isVisible(), false);
-  await template.locator('summary').click();
-  assert.equal(await template.locator('pre').innerText(), emailTemplate);
-  await checkOverflow();
-  await template.locator('summary').click();
+  assert.equal(await page.locator('main .template-block, main [data-action="copy-template"]').count(), 0);
   await page.locator('[data-prompt="email"]').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailPrompt);
   assert.equal(await page.locator('.email-copy:visible').count(), 0);
