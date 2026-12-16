@@ -96,14 +96,10 @@ const checkEmail = async (mode) => {
     assert.match(emailPrompt, /05-templates.txt.*01-crm-snapshot.txt.*Do not send/);
   }
   assert.equal(await page.locator('[href^="mailto:"], [href*="meet.example.com"]').count(), 0);
-  const finish = page.locator('[data-action="finish-email"]');
-  assert.ok(await finish.isDisabled());
-  for (const box of await page.locator('[name="emailChecks"]').all()) await box.check();
-  await checkOverflow();
-  await finish.click();
-  assert.match(await page.locator('main').innerText(), /Session complete[\s\S]*Nothing was sent/);
-  assert.equal(await page.locator('#progress-label').innerText(), 'Activity complete');
-  assert.equal(await page.locator('progress').getAttribute('value'), '5');
+  assert.equal(await page.locator('.review-main > :last-child').innerText(), 'Review the email');
+  assert.equal(await page.locator('main input[type="checkbox"], .email-checks, [data-action="finish-email"]').count(), 0);
+  assert.doesNotMatch(await page.locator('main').innerText(), /Finish session|Session complete|Client and consultant names match the CRM/);
+  assert.equal(await page.locator('#progress-label').textContent(), 'Step 5 of 5');
   await checkOverflow();
 };
 const checkOverflow = async () => {

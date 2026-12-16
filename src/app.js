@@ -20,8 +20,8 @@ const validPath = value => ['chatgpt', 'chat', 'review', 'codex'].includes(value
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* Private browsing may block storage. */ }
 const freshWork = () => ({
-  focus: 'intake', draft: '', headcount: '', briefUpdated: false, finished: false,
-  sectionChecks: new Set(), emailChecks: new Set(),
+  focus: 'intake', draft: '', headcount: '', briefUpdated: false,
+  sectionChecks: new Set(),
 });
 const state = {
   completed: Array.isArray(saved.completed) ? saved.completed.filter(id => steps.slice(0, 3).some(s => s.id === id)) : [],
@@ -50,7 +50,6 @@ const codexDownload = () => `<a data-project-download class="button primary" hre
 const chatGPTLink = `<a class="button secondary" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ${icon('external-link')}</a>`;
 function stepTitle(step) {
   if (step.id === 'review' && state.briefUpdated) return 'Updated first-session brief';
-  if (step.id === 'email' && state.finished) return 'Email reviewed';
   if (state.mode === 'review') {
     return { setup: 'Identify the guidance a new hire needs', email: 'Review the client email' }[step.id] || step.title;
   }
@@ -260,12 +259,6 @@ function review() {
     ${state.mode === 'review' ? '' : localCopy()}
     </section></div>`;
 }
-const emailChecks = [
-  'Client and consultant names match the CRM.',
-  'The overview reflects Beacon’s goal.',
-  'Date, time, time zone, duration and link are correct.',
-  'Internal notes and employee counts are excluded.',
-];
 function sampleEmail() {
   const values = {
     'Business name': 'Beacon IT Repair', 'Client name': session.client, 'Consultant name': session.consultant,
@@ -276,8 +269,6 @@ function sampleEmail() {
 }
 function clientEmail() {
   const practice = state.mode === 'review';
-  if (state.finished) return `<div class="callout"><h2>Session complete</h2><p>You checked the first-session brief and reviewed the consultation email. Nothing was sent.</p></div>
-    ${practice ? `<pre class="email-copy">${escape(sampleEmail())}</pre>` : ''}`;
   return `<div class="review-layout">
     ${crmCard(true)}
     <section class="review-main">
@@ -285,10 +276,7 @@ function clientEmail() {
       <details class="help email-template"><summary>05 · Templates: Client email</summary><pre>${escape(emailTemplate)}</pre></details>
       ${!state.briefUpdated ? '<p class="notice"><a href="#review">Check and update the brief</a> before drafting the email.</p>' :
         practice ? `<pre class="email-copy">${escape(sampleEmail())}</pre>` : promptBlock('email', 'Draft the consultation email')}
-      <h2>Review the email</h2>
-      <div class="email-checks">${emailChecks.map((item, i) => `<label><input type="checkbox" name="emailChecks" value="${i}" ${state.emailChecks.has(String(i)) ? 'checked' : ''} ${state.briefUpdated ? '' : 'disabled'}>${item}</label>`).join('')}</div>
-      <div class="actions lesson-end"><a class="button secondary" href="#review">${icon('arrow-left')} Back to brief</a>
-      ${button('finish-email', 'Finish session', 'check', 'primary', state.emailChecks.size === emailChecks.length ? '' : 'disabled')}</div>
+      <h2 class="callout email-close">Review the email</h2>
     </section></div>`;
 }
 const views = [briefing, reviewSources, setup, review, clientEmail];
@@ -316,9 +304,10 @@ function render(focus = false) {
   const index = activeIndex(), step = steps[index];
   const label = item => state.mode === 'review' && item.id === 'email' ? 'Review the email' : item.label;
   document.title = `${label(step)} | Common Ground learning lab`;
-  const completed = state.finished ? steps.map(s => s.id) : state.briefUpdated ? [...state.completed, 'review'] : state.completed;
+  const completed = state.briefUpdated ? [...state.completed, 'review'] : state.completed;
+  const progressLabel = step.id === 'email' ? `Step ${index + 1} of ${steps.length}` : `${completed.length} of ${steps.length} steps reviewed`;
   document.querySelector('#app').innerHTML = `<header class="app-header"><a class="brand" href="#briefing"><span class="brand-mark">${icon('book-open')}</span><span>Common Ground<small>Onboarding learning lab</small></span></a><div class="header-actions"><span class="duration">15-minute lesson</span><button class="icon-button" title="Print this step" aria-label="Print this step" data-action="print">${icon('printer')}</button>${button('resources', 'Source pack', 'folder-open')}</div></header>
-    <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${state.finished ? 'Activity complete' : `${completed.length} of ${steps.length} steps reviewed`}</span><progress value="${state.finished ? steps.length : completed.length}" max="${steps.length}" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
+    <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${progressLabel}</span><progress value="${step.id === 'email' ? index + 1 : completed.length}" max="${steps.length}" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
     <main id="main" tabindex="-1"><div class="lesson-heading"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}${index >= 3 ? '' : `<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a></div></div>`}<footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button></footer></main></div>`;
   paintIcons(); updateCount();
   if (focus) { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); }
@@ -376,10 +365,6 @@ document.addEventListener('click', event => {
     state.briefUpdated = true;
     render(true);
   }
-  if (action === 'finish-email' && state.briefUpdated && state.emailChecks.size === emailChecks.length) {
-    state.finished = true;
-    render(true);
-  }
   if (action === 'export-work') {
     const content = state.mode === 'review' ? updatedPracticeBrief() + '\n\nChecklist\n' + checklistText : state.draft;
     if (!content.trim()) { toast('Add a brief before downloading.'); document.querySelector('#draft-text').focus(); return; }
@@ -393,10 +378,9 @@ document.addEventListener('input', event => {
 });
 document.addEventListener('change', async event => {
   const { name, checked, value } = event.target;
-  if (name === 'sectionChecks' || name === 'emailChecks') {
-    if (checked) state[name].add(value);
-    else state[name].delete(value);
-    if (name === 'emailChecks') document.querySelector('[data-action="finish-email"]').disabled = state.emailChecks.size !== emailChecks.length;
+  if (name === 'sectionChecks') {
+    if (checked) state.sectionChecks.add(value);
+    else state.sectionChecks.delete(value);
   }
   if (name === 'headcount' || name === 'sectionChecks') {
     if (name === 'headcount') state.headcount = value;

@@ -177,8 +177,8 @@ dialog::backdrop { background: #16263a75; }
 .review-main { grid-area: 1 / 1; min-width: 0; }
 .review-intro { color: #44546a; margin: 0 0 16px; }
 .review-row { padding: 14px 0 13px; border-top: 1px solid var(--line); }
-.review-row label, .email-checks label { display: flex; align-items: flex-start; gap: 11px; color: var(--ink); cursor: pointer; line-height: 1.45; }
-.review-row input, .email-checks input { margin: 3px 0 0; }
+.review-row label { display: flex; align-items: flex-start; gap: 11px; color: var(--ink); cursor: pointer; line-height: 1.45; }
+.review-row input { margin: 3px 0 0; }
 .review-detail { padding-left: 28px; font-size: 14px; }
 .review-detail p { color: #495d77; margin: 3px 0; line-height: 1.45; }
 .review-detail pre { margin: 7px 0; line-height: 1.55; }
@@ -202,7 +202,7 @@ dialog::backdrop { background: #16263a75; }
 .email-template { border-top: 1px solid var(--line); margin-bottom: 20px; }
 .email-template summary { color: var(--blue); }
 .email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
-.email-checks label { border-top: 1px solid var(--line); padding: 13px 0; font-size: 15px; }
+.email-close { font-size: 18px; padding: 16px 20px; }
 .lesson-end { margin: 20px 0 32px; }
 @media (max-height: 635px) { .crm-card { position: static; } }
 @media (max-width: 1040px) { .review-layout { gap: 22px; } }
