@@ -43,7 +43,7 @@ Use 01-crm-snapshot.txt for the client and consultant names, date, time, time zo
 
 Keep it warm and professional. Omit employee counts and internal notes. Show only the draft here for my review. Do not send it.`;
 
-export const emailInstruction = `For future consultations, once I confirm that the first-session brief is accurate, automatically draft a client confirmation email using the email template in 05-templates.txt and the assigned client’s CRM record. Flag missing information rather than inventing it. Present the email for my review. Never send it automatically.`;
+export const emailInstruction = `For future consultations, automatically draft a client confirmation email using the email template in 05-templates.txt and the assigned client’s CRM record. Flag missing information rather than inventing it. Present the email for my review. Never send it automatically.`;
 
 export function draftPrompt(mode, focus) {
   const destination = mode === 'codex'

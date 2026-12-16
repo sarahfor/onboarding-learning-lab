@@ -123,7 +123,7 @@ const checkEmail = async (mode) => {
   assert.equal(await page.locator('[data-prompt-preview="email-instruction"]:visible').innerText(), emailInstruction);
   await page.getByRole('button', { name: 'Copy instruction', exact: true }).click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailInstruction);
-  assert.match(emailInstruction, /once I confirm that the first-session brief is accurate.*05-templates.txt.*CRM record.*Never send it automatically\.$/);
+  assert.match(emailInstruction, /^For future consultations, automatically draft a client confirmation email.*05-templates\.txt.*CRM record.*Present the email for my review\. Never send it automatically\.$/);
   assert.ok(!instructions.includes(emailInstruction));
   assert.equal(await page.locator('main input[type="checkbox"], .email-checks, [data-action="finish-email"]').count(), 0);
   assert.doesNotMatch(await page.locator('main').innerText(), /Finish session|Session complete|Client and consultant names match the CRM/);
