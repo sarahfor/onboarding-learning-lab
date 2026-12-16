@@ -41,7 +41,7 @@ add(briefPath, `# First-session brief
 Draft for manager review | Fictional practice case
 
 ## Client context
-[Assignment, meeting objective, facts and reported estimates.]
+[Meeting objective, current headcount and the client’s challenge.]
 
 ## Suggested questions
 [Four open questions with their question-bank categories.]
@@ -65,11 +65,11 @@ Your goal: test whether reusable onboarding instructions help a new consultant p
 
 ${opener}
 
-3. Choose your focus. Adapt the first sentence below if you prefer customer status updates. Send it in the same chat:
+3. Choose your focus. Adapt the first sentence below if you prefer the intake checklist. Send it in the same chat:
 
 ${draftPrompt('codex', 'intake')}
 
-4. Open the draft and compare it with the original files. Trace a fact, check whether an estimate is labeled, and verify the note deadline and reviewer. What still needs a person to confirm?
+4. Open the draft and compare it with the original files. Check the headcount, flag missing access and verify the note deadline and reviewer. What still needs a person to confirm?
 
 5. Replace the bracketed line with your own feedback. Send this in the same chat:
 

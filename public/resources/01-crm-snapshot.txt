@@ -1,23 +1,17 @@
-Beacon IT Repair | Boston, MA
+Beacon IT Repair
 Fictional CRM record BIR-026 | 1 December 2026
 
-First consultation
-- 3 December, 10:00 a.m. ET (45 minutes). Consultant: C-07. Manager: M-01.
-- Meeting link missing. Ask intake coordinator IC-02 for access.
-- Goal: Improve one step in the handoff from the front desk to technicians.
+Meeting objective
+- Improve the handoff between the front desk and technicians.
 
-Staffing history
-- 24 November: Owner reported 6 staff.
-- 30 November: Owner corrected the count to 8 staff, including 2 new hires.
+Company overview
+- IT repair business serving small businesses.
+- 24 November: Owner reported 6 employees.
+- 30 November: Owner corrected the count to 8 employees.
 
-Owner estimates (unverified)
-- About 40 work orders per week. Typical turnaround: 4-6 business days.
+Current challenge
+- Repair tickets often lack essential information.
+- The owner wants a standardized intake checklist.
 
-What the owner reported
-- Technicians sometimes receive repair tickets with missing details.
-- Customers sometimes call before staff update the ticket status.
-- The owner wants an intake checklist. No new software has been approved.
-
-Ask the client
-- Which ticketing system do you use? Which fields are required?
-- Who updates customers, and when?
+Missing information
+- No meeting link was provided for the first consultation.

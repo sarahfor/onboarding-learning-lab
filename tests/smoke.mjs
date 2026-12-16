@@ -83,9 +83,9 @@ try {
   const crm = page.locator('.source-content .source-record');
   const bullets = await crm.getByRole('listitem').allTextContents();
   assert.deepEqual(bullets, sources[0].sections.flatMap(([, items]) => items));
-  assert.match(bullets.join('\n'), /24 November:.*6 staff[\s\S]*30 November:.*corrected.*8 staff/);
-  assert.match(await crm.innerText(), /Owner estimates \(unverified\)[\s\S]*40 work orders per week.*4-6 business days/);
-  assert.match(await crm.innerText(), /Meeting link missing.*IC-02/);
+  assert.match(bullets.join('\n'), /24 November:.*6 employees[\s\S]*30 November:.*corrected.*8 employees/);
+  assert.doesNotMatch(await crm.innerText(), /40 work orders|turnaround|IC-02|C-07|Ask the client|\?/i);
+  assert.match(await crm.innerText(), /standardized intake checklist[\s\S]*No meeting link was provided/i);
   await page.keyboard.press('Escape');
 
   for (const route of routes) {
@@ -149,7 +149,7 @@ try {
   await page.locator('.help summary').first().click();
   await page.locator('.source-row[data-source="crm"]').click();
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), true);
-  assert.match(await crm.innerText(), /30 November:.*8 staff/);
+  assert.match(await crm.innerText(), /30 November:.*8 employees/);
   await page.locator('#source-dialog [data-source="sop"]').first().click();
   assert.match(await page.locator('.source-content').textContent(), /end of the next business day/);
   await page.keyboard.press('Escape');
@@ -171,10 +171,10 @@ try {
   const plainChat = await page.evaluate(() => navigator.clipboard.readText());
   assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
   await modePicker.selectOption('codex');
-  await page.locator('[data-focus="updates"]').click();
+  await page.locator('[data-focus="checklist"]').click();
   await page.locator('[data-prompt="draft"]').click();
   const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
-  assert.match(draftPrompt, /customer status updates/);
+  assert.match(draftPrompt, /the intake checklist/);
   assert.ok(draftPrompt.includes(briefPath));
   assert.equal(await page.locator('[data-prompt-preview="draft"]').textContent(), draftPrompt);
   await page.locator('a.step-link[href="#review"]').click();
@@ -188,7 +188,7 @@ try {
   await page.locator('#brief-file').setInputFiles({ ...sample, name: 'wrong.zip' });
   assert.match(await page.locator('#toast').textContent(), /Markdown or text/);
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
-  await page.locator('#review-notes').fill('Use 8 staff; label weekly volume as an estimate.');
+  await page.locator('#review-notes').fill('Use 8 staff; flag the missing meeting link.');
   await page.locator('[data-prompt="revise"]').click();
   const revision = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(revision.includes(briefPath));
@@ -227,7 +227,7 @@ try {
   await page.waitForURL(url => url.hash === '#review');
   assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
   await page.locator('#draft-text').fill('Verified practice content.');
-  await page.locator('#review-notes').fill('Use 8 staff; label weekly volume as an estimate.');
+  await page.locator('#review-notes').fill('Use 8 staff; flag the missing meeting link.');
   await page.locator('details.quiz summary').click();
   const values = ['supported', 'correction', 'correction', 'missing', 'supported'];
   for (const [i, value] of values.entries()) await page.locator(`input[name="claim-${i}"][value="${value}"]`).check();
