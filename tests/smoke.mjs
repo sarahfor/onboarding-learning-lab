@@ -365,6 +365,12 @@ try {
       assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
       await checkOverflow();
     }
+    await page.getByRole('radio', { name: '30 November: 8 employees' }).check();
+    await checkOverflow();
+    await page.locator('[data-action="finish"]').click();
+    await checkEnd();
+    await checkOverflow();
+    if (mode === 'chatgpt') await page.screenshot({ path: 'test-results/mobile-finished.png', fullPage: true });
   }
   assert.deepEqual(errors, []);
   console.log('PASS: five steps, four paths, desktop/mobile, prompts, ZIP, sources, import, confirmed count, final checklist, exports, progress, reset and privacy.');

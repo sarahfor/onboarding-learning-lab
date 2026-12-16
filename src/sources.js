@@ -9,6 +9,9 @@ const crmSections = [
   ]],
   ['Current challenge', [
     'Repair tickets often lack essential information.',
+    'Technicians have to ask the front desk for missing details.',
+  ]],
+  ['Owner’s request', [
     'The owner wants a standardized intake checklist.',
   ]],
 ];
