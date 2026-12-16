@@ -134,8 +134,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font
 .clean-list { padding-left: 20px; font-size: 15px; }
 .clean-list li { margin-bottom: 9px; }
 .field-label { display: block; font-size: 14px; font-weight: 500; margin: 18px 0 8px; color: var(--ink); }
-.manager-guidance { margin-bottom: 16px; }
-#manager-rule { min-height: 0; }
 textarea, input:not([type=checkbox]):not([type=radio]) { width: 100%; border: 1px solid #cbd5e5; background: #fff; border-radius: 5px; padding: 13px 15px; line-height: 1.6; font-size: 15px; color: #263247; }
 textarea { resize: vertical; min-height: 100px; }
 textarea::placeholder, input::placeholder { color: #7a879a; }

@@ -16,10 +16,6 @@ Consultants across the organization contributed the links in Useful Resources. T
 
 Cite filenames and dates or versions. Explain corrections and flag conflicts. Never invent facts, links or procedures, take external actions or mark a draft approved.`;
 
-export function projectInstructions(rule) {
-  return rule.trim() ? `${instructions}\n\nManager guidance: ${rule.trim()}` : instructions;
-}
-
 export const opener = `I'm the new consultant at Common Ground Consulting assigned to Beacon IT Repair. It's 2 December 2026, before our first meeting. Use the five practice files. Show me one fact I can verify and one thing I still need to confirm. Cite the source. Ask me to choose between missing ticket details and the intake checklist, then wait before drafting.`;
 
 export function draftPrompt(mode, focus) {

@@ -1,5 +1,5 @@
 import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown } from 'lucide';
-import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectInstructions, projectName, revisionPrompt } from './lesson.js';
+import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources } from './sources.js';
 import './style.css';
@@ -28,7 +28,7 @@ try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catc
 const state = {
   completed: Array.isArray(saved.completed) ? saved.completed.filter(id => steps.some(s => s.id === id)) : [],
   mode: validPath(pathParam) ? pathParam : defaultMode,
-  focus: 'intake', rule: '',
+  focus: 'intake',
   draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false,
 };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -39,18 +39,13 @@ const sourceList = () => `<div class="source-list">${sources.map((s, i) => `<but
 const caseFiles = sources.map(s => `--- ${s.file} ---\n${s.content}`).join('\n\n');
 function promptText(key) {
   switch (key) {
-    case 'instructions': return projectInstructions(state.rule);
+    case 'instructions': return instructions;
     case 'opener':
-      if (state.mode === 'chat') return [projectInstructions(state.rule), 'Practice sources (fictional case, real public resources):', caseFiles, opener].join('\n\n');
-      if (state.mode === 'codex' && state.rule.trim()) return `Additional manager guidance: ${state.rule.trim()}\n\n${opener}`;
+      if (state.mode === 'chat') return [instructions, 'Practice sources (fictional case, real public resources):', caseFiles, opener].join('\n\n');
       return opener;
     case 'draft': return draftPrompt(state.mode, state.focus);
     case 'revise': return revisionPrompt(state.mode, state.reviewNotes);
   }
-}
-function ruleField() {
-  return `<div class="manager-guidance">
-    <textarea id="manager-rule" aria-label="Manager guidance" rows="2" maxlength="240" placeholder="Example: Flag missing links.">${escape(state.rule)}</textarea></div>`;
 }
 function pathSwitch() {
   return `<label class="path-switch">${icon(paths[state.mode].icon)}
@@ -167,11 +162,9 @@ function reviewSources() {
 function setup() {
   const codex = state.mode === 'codex';
   const reviewOnly = state.mode === 'review';
-  const managerLine = ruleField();
   const fileSection = `<details class="help"><summary>Preview the five files</summary>${sourceList()}</details>`;
-  if (reviewOnly) return `${managerLine}${fileSection}`;
-  if (state.mode === 'chat') return `<p class="lead">The first prompt includes your instruction and all five files.</p>
-    ${managerLine}
+  if (reviewOnly) return fileSection;
+  if (state.mode === 'chat') return `<p class="lead">The first prompt includes the instructions and all five files.</p>
     <div class="actions">${chatGPTLink}<a class="button primary" href="#draft">Go to the first prompt ${icon('arrow-right')}</a></div>
     ${fileSection}`;
   if (!codex) return `<section>
@@ -183,11 +176,8 @@ function setup() {
       <p>Unzip and upload the four team files (02, 03, 04, 05) and Beacon’s CRM snapshot (01).</p>
       ${fileSection}
     </section>
-    <section class="section">
-      ${managerLine}${promptBlock('instructions', 'Save in Project settings → Instructions')}
-    </section>`;
-  return `${managerLine}
-    <div class="setup-layout">
+    ${promptBlock('instructions', 'Save in Project settings → Instructions')}`;
+  return `<div class="setup-layout">
       <section><h2>1. Download and unzip</h2><p>Open <strong>${projectName}</strong>.</p>
         ${codexDownload()}
         <h2>2. Start a local chat</h2><p>In Codex, open the folder containing <strong>AGENTS.md</strong>.</p>
@@ -340,11 +330,6 @@ document.addEventListener('click', event => {
   if (action === 'reset') document.querySelector('#reset-dialog').showModal();
 });
 document.addEventListener('input', event => {
-  if (event.target.id === 'manager-rule') {
-    state.rule = event.target.value;
-    const preview = document.querySelector('[data-prompt-preview="instructions"]');
-    if (preview) preview.textContent = promptText('instructions');
-  }
   if (event.target.id === 'draft-text') { state.draft = event.target.value; updateCount(); }
   if (event.target.id === 'review-notes') {
     state.reviewNotes = event.target.value;
@@ -398,7 +383,7 @@ document.querySelector('#cancel-reset').addEventListener('click', () => document
 document.querySelector('#confirm-reset').addEventListener('click', () => {
   writing.clear();
   history.replaceState(null, '', location.pathname);
-  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', rule: '', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
+  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
 });
 window.addEventListener('hashchange', () => {
   const path = new URLSearchParams(location.search).get('path');
