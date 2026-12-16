@@ -75,7 +75,7 @@ ${draftPrompt('codex', 'intake')}
 
 ${revisionPrompt('codex', '')}
 
-6. Reopen the draft. Could the new hire prepare without another walkthrough? In Step 6 on the site, improve one instruction and download the instructions separately. Reuse the team files (02–05), including Useful Resources. For a different practice case, start with a clean folder and add only that client's CRM snapshot (01). The browser and local folder do not sync.
+Reopen the revised draft in Step 5. Could the new hire prepare without another walkthrough? Reuse the team files (02–05), including Useful Resources. For a different practice case, start with a clean folder and add only that client's CRM snapshot (01). The browser and local folder do not sync.
 
 Learning site: https://sarahfor.github.io/onboarding-learning-lab/?path=codex#draft`);
 

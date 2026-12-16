@@ -19,8 +19,7 @@ const steps = [
   { id: 'sources', label: 'Review the sources', time: '1 min', title: 'Review the sources' },
   { id: 'setup', label: 'Build the resource', time: '2 min', title: 'Set up a ChatGPT project' },
   { id: 'draft', label: 'Test with a brief', time: '4 min', title: 'Test with Beacon IT Repair' },
-  { id: 'review', label: 'Check and revise', time: '5 min', title: 'Check the first-session brief' },
-  { id: 'transfer', label: 'Refine for reuse', time: '1 min', title: 'Refine the resource for the next hire' },
+  { id: 'review', label: 'Check and revise', time: '6 min', title: 'Check the first-session brief' },
 ];
 const pathParam = new URLSearchParams(location.search).get('path');
 const validPath = value => typeof value === 'string' && Object.hasOwn(paths, value);
@@ -31,7 +30,6 @@ const state = {
   mode: validPath(pathParam) ? pathParam : defaultMode,
   focus: 'intake', rule: '',
   draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false,
-  plan: { task: '', sources: '', reviewer: '' },
 };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const icon = name => `<i data-lucide="${name}" aria-hidden="true"></i>`;
@@ -50,10 +48,9 @@ function promptText(key) {
     case 'revise': return revisionPrompt(state.mode, state.reviewNotes);
   }
 }
-function ruleField(label) {
+function ruleField() {
   return `<div class="manager-guidance">
-    ${label ? `<label class="field-label" for="manager-rule">${label}</label>` : ''}
-    <textarea id="manager-rule" ${label ? '' : 'aria-label="Manager guidance"'} rows="2" maxlength="240" placeholder="Example: Flag missing links.">${escape(state.rule)}</textarea></div>`;
+    <textarea id="manager-rule" aria-label="Manager guidance" rows="2" maxlength="240" placeholder="Example: Flag missing links.">${escape(state.rule)}</textarea></div>`;
 }
 function pathSwitch() {
   return `<label class="path-switch">${icon(paths[state.mode].icon)}
@@ -251,23 +248,7 @@ function review() {
     </section>
     <details class="help quiz" ${state.submitted ? 'open' : ''}><summary>Extra practice: check five claims</summary><p>For each statement, decide whether it is supported, needs correction, or is missing from the sources.</p><form id="evidence-form"><div class="claims">${claims.map((claim, i) => `<fieldset class="claim"><legend><span>0${i + 1}</span>${escape(claim.text)}</legend><div class="choices">${[['supported','Supported'],['correction','Needs correction'],['missing','Not in sources']].map(([value,label]) => `<label><input type="radio" name="claim-${i}" value="${value}" ${state.answers[i] === value ? 'checked' : ''} required>${label}</label>`).join('')}</div>${state.submitted ? `<div class="claim-feedback ${state.answers[i] === claim.correct ? 'correct' : ''}"><strong>${state.answers[i] === claim.correct ? 'Correct.' : 'Recheck this claim.'}</strong> ${escape(claim.explanation)} ${sourceLink(claim.source)}</div>` : ''}</fieldset>`).join('')}</div><div class="actions">${button('check-answers', 'Check my reasoning', 'clipboard-check', 'secondary', 'type="submit"')}<span id="quiz-result" role="status">${state.submitted ? `${claims.filter((c,i) => c.correct === state.answers[i]).length} of 5 judgments correct. Review the source explanations above.` : ''}</span></div></form></details>`;
 }
-function transfer() {
-  return `<p class="lead">What would you change so the next hire needs less help?</p>
-    <div class="callout"><h2>Update your guidance</h2>
-      ${ruleField('Revise one instruction. Leave out client details.')}
-      <div class="actions">${button('export-instructions', 'Download instructions', 'download', 'primary')}${button('copy-prompt', 'Copy instructions', 'copy', 'secondary', 'data-prompt="instructions"')}</div>
-      <p class="fine">${state.mode === 'chatgpt' ? 'Save in Project settings. ' : ''}Reuse the instructions and files 02–05. For a new client, start with a clean copy and add only their CRM snapshot (01).</p>
-    </div>
-    <details class="help"><summary>Optional: plan another test</summary>
-      <label class="field-label" for="plan-task">Task</label><input id="plan-task" data-plan="task" value="${escape(state.plan.task)}" placeholder="Choose another onboarding task.">
-      <label class="field-label" for="plan-sources">Approved sources and permissions</label><textarea id="plan-sources" data-plan="sources" rows="3" placeholder="Which files can a new hire use?">${escape(state.plan.sources)}</textarea>
-      <label class="field-label" for="plan-reviewer">Reviewer and success criteria</label><textarea id="plan-reviewer" data-plan="reviewer" rows="3" placeholder="Who will check the result? What should the new hire do independently?">${escape(state.plan.reviewer)}</textarea>
-      <div class="actions">${button('export-plan', 'Download my test plan', 'download', 'primary')}</div>
-      <p class="fine">Leave out sensitive details. Your notes stay in this tab.</p>
-    </details>
-    ${state.mode !== 'codex' ? `<details class="help"><summary>Optional: try Codex</summary>${switchTo('codex', 'Set up the Codex exercise', 'setup')}</details>` : ''}`;
-}
-const views = [briefing, reviewSources, setup, draft, review, transfer];
+const views = [briefing, reviewSources, setup, draft, review];
 // Keep each path's text in the tab only. Switching paths should never replace someone's draft.
 const writing = new Map();
 function selectMode(mode) {
@@ -288,12 +269,13 @@ function changePath(mode, route) {
 }
 if (state.mode === 'review') state.draft = sampleDraft;
 function render(focus = false) {
+  if (location.hash === '#transfer') history.replaceState(null, '', '#review');
   const index = activeIndex(), step = steps[index];
   const label = item => state.mode === 'review' && item.id === 'draft' ? 'Read the draft' : item.label;
   document.title = `${label(step)} | Common Ground learning lab`;
   document.querySelector('#app').innerHTML = `<header class="app-header"><a class="brand" href="#briefing"><span class="brand-mark">${icon('book-open')}</span><span>Common Ground<small>Onboarding learning lab</small></span></a><div class="header-actions"><span class="duration">15-minute lesson</span><button class="icon-button" title="Print this step" aria-label="Print this step" data-action="print">${icon('printer')}</button>${button('resources', 'Source pack', 'folder-open')}</div></header>
-    <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${state.completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${state.completed.length} of 6 steps reviewed</span><progress value="${state.completed.length}" max="6" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
-    <main id="main" tabindex="-1"><div class="lesson-heading"><div class="step-bar"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p>${pathSwitch()}</div><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}${index < 5 ? `<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a>` : `<a class="button secondary" href="#briefing">Back to the start ${icon('arrow-right')}</a>`}</div></div><footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button><span>A learning activity by Sarah Forrest.</span><span>Fictional case. Independent teaching supplement.</span></footer></main></div>`;
+    <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${state.completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${state.completed.length} of ${steps.length} steps reviewed</span><progress value="${state.completed.length}" max="${steps.length}" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
+    <main id="main" tabindex="-1"><div class="lesson-heading"><div class="step-bar"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p>${pathSwitch()}</div><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}${index < steps.length - 1 ? `<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a>` : `<a class="button secondary" href="#briefing">Back to the start ${icon('arrow-right')}</a>`}</div></div><footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button><span>A learning activity by Sarah Forrest.</span><span>Fictional case. Independent teaching supplement.</span></footer></main></div>`;
   paintIcons(); updateCount();
   if (focus) { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); }
 }
@@ -343,7 +325,6 @@ document.addEventListener('click', event => {
   }
   if (action === 'load-file') document.querySelector('#brief-file').click();
   if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt);
-  if (action === 'export-instructions') download('onboarding-instructions.txt', promptText('instructions'));
   if (action === 'download-source') { const s = sources.find(s => s.id === el.dataset.source); download(s.file, s.content); }
   if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
   if (action === 'sample') {
@@ -354,10 +335,6 @@ document.addEventListener('click', event => {
   if (action === 'export-work') {
     if (!state.draft.trim()) { toast('Add a draft before downloading your work.'); document.querySelector('#draft-text').focus(); return; }
     download('first-session-brief-and-review.md', `# First-session brief\n\nStatus: Draft for manager review. Fictional training case.\n\n${state.draft}\n\n## Review notes\n${state.reviewNotes || 'No review notes recorded.'}\n\n## Self-review checklist\n${checklist.map(([id,label]) => `- [${state.checks[id] ? 'x' : ' '}] ${label}`).join('\n')}\n\nNo automated validation or manager approval has been performed by this site.\n`);
-  }
-  if (action === 'export-plan') {
-    if (!Object.values(state.plan).some(s => s.trim())) { toast('Add a task or review plan before downloading.'); document.querySelector('#plan-task').focus(); return; }
-    download('small-workflow-test-plan.md', `# Small workflow test plan\n\nTask: ${state.plan.task || 'To define'}\n\nApproved sources and permissions:\n${state.plan.sources || 'To confirm'}\n\nReviewer and observable success:\n${state.plan.reviewer || 'To confirm'}\n\nTest with a second case before expanding. Keep human review and permission checks in place.\n`);
   }
   if (action === 'print') window.print();
   if (action === 'reset') document.querySelector('#reset-dialog').showModal();
@@ -374,7 +351,6 @@ document.addEventListener('input', event => {
     const preview = document.querySelector('[data-prompt-preview="revise"]');
     if (preview) preview.textContent = promptText('revise');
   }
-  if (event.target.dataset.plan) state.plan[event.target.dataset.plan] = event.target.value;
 });
 document.addEventListener('change', async event => {
   if (event.target.id === 'practice-path') changePath(event.target.value);
@@ -422,7 +398,7 @@ document.querySelector('#cancel-reset').addEventListener('click', () => document
 document.querySelector('#confirm-reset').addEventListener('click', () => {
   writing.clear();
   history.replaceState(null, '', location.pathname);
-  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', rule: '', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false, plan: { task: '', sources: '', reviewer: '' } }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
+  Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', rule: '', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
 });
 window.addEventListener('hashchange', () => {
   const path = new URLSearchParams(location.search).get('path');

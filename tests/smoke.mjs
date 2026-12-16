@@ -16,7 +16,7 @@ const modePicker = page.locator('#practice-path');
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-const routes = ['briefing', 'sources', 'setup', 'draft', 'review', 'transfer'];
+const routes = ['briefing', 'sources', 'setup', 'draft', 'review'];
 const checkOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Horizontal overflow');
 try {
   // Test the same entry point as double-clicking the file, including the old skip-link URL.
@@ -43,11 +43,14 @@ try {
   await local.close();
 
   await page.goto(`${base}?path=codex`);
-  await page.evaluate(() => localStorage.setItem('common-ground-learning-v1', JSON.stringify({ completed: ['briefing', 'demo'], mode: 'codex' })));
+  await page.evaluate(() => localStorage.setItem('common-ground-learning-v1', JSON.stringify({ completed: ['briefing', 'demo', 'transfer'], mode: 'codex' })));
   await page.goto(base);
   assert.equal(await modePicker.inputValue(), 'chatgpt');
   assert.equal(await page.locator('[data-project-download]').count(), 0);
-  assert.match(await page.locator('#progress-label').innerText(), /1 of 6/);
+  assert.match(await page.locator('#progress-label').innerText(), /1 of 5/);
+  assert.equal(await page.locator('progress').getAttribute('max'), '5');
+  assert.equal(await page.locator('.step-link').count(), 5);
+  assert.equal(await page.locator('[href="#transfer"]').count(), 0);
   await page.locator('.start-band [href="#sources"]').click();
   await page.locator('.step-link[href="#sources"].active').waitFor();
   assert.equal(await page.locator('h1').innerText(), 'Review the sources');
@@ -115,8 +118,13 @@ try {
   assert.equal(await page.locator('video').count(), 0);
 
   await page.goto(`${base}#transfer`);
-  await page.getByText('Optional: try Codex', {exact: true}).click();
-  await page.getByRole('button', { name: 'Set up the Codex exercise' }).click();
+  await page.waitForURL(url => url.hash === '#review');
+  await page.locator('.step-link[href="#review"].active').waitFor();
+  assert.equal(await page.locator('.step-footer .primary').count(), 0);
+  await page.getByRole('link', {name: 'Back to the start'}).click();
+  await page.waitForURL(url => url.hash === '#briefing');
+  await page.locator('a.step-link[href="#setup"]').click();
+  await modePicker.selectOption('codex');
   assert.equal(await modePicker.inputValue(), 'codex');
   assert.equal(new URL(page.url()).hash, '#setup');
   const projectDownload = page.waitForEvent('download');
@@ -129,6 +137,7 @@ try {
   assert.equal(Object.keys(files).length, 8);
   assert.ok(read('AGENTS.md').includes(instructions));
   assert.ok(read('Start Here.txt').includes(opener));
+  assert.doesNotMatch(read('Start Here.txt'), /Step 6/i);
   assert.match(read(briefPath), /Draft for manager review/);
   for (const source of sources) {
     const path = `${source.id === 'crm' ? 'Client Records' : 'Approved Resources'}/${source.file}`;
@@ -138,6 +147,7 @@ try {
   for (const data of Object.values(files)) assert.doesNotMatch(new TextDecoder().decode(data), /docs\.google\.com|sarahfor@|password\s*:/i);
   await modePicker.selectOption('chatgpt');
   await page.screenshot({ path: 'test-results/chatgpt-setup.png', fullPage: true });
+  assert.doesNotMatch(await page.locator('main').innerText(), /Add your guidance|Write one instruction for every new hire/);
   await page.locator('[data-prompt="instructions"]').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), instructions);
   assert.doesNotMatch(instructions, /Beacon|December|ticket details|C-07|status updates/i);
@@ -215,20 +225,16 @@ try {
   await modePicker.selectOption('codex');
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
   assert.match(await page.locator('#review-notes').inputValue(), /Use 8 staff/);
-  await page.locator('a.step-link[href="#transfer"]').click();
+  await page.locator('a.step-link[href="#setup"]').click();
+  await modePicker.selectOption('chatgpt');
   assert.equal(await page.locator('#manager-rule').inputValue(), rule);
   const improved = 'For missing links, name the coordinator who can confirm access.';
   await page.locator('#manager-rule').fill(improved);
-  const resourceDownload = page.waitForEvent('download');
-  await page.locator('[data-action="export-instructions"]').click();
-  const resource = await fs.readFile(await (await resourceDownload).path(), 'utf8');
+  await page.locator('[data-prompt="instructions"]').click();
+  const resource = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(resource.includes(improved) && !resource.includes(rule));
   assert.doesNotMatch(resource, /Beacon|Use 8 staff|verified claim|C-07|December/i);
-  await page.locator('[data-prompt="instructions"]').click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), resource);
   assert.ok(!await page.evaluate(t => JSON.stringify(localStorage).includes(t), improved));
-  await page.locator('a.step-link[href="#setup"]').click();
-  await modePicker.selectOption('chatgpt');
   assert.equal(await page.locator('[data-prompt-preview="instructions"]').textContent(), resource);
 
   await page.goto(`${base}#briefing`);
@@ -260,18 +266,9 @@ try {
   await page.locator('#draft-text').fill('word '.repeat(250));
   assert.equal(await page.locator('#word-count').evaluate(e => e.classList.contains('over-limit')), true);
 
-  await page.goto(`${base}#transfer`);
-  assert.equal(await page.locator('#plan-task').isVisible(), false);
-  await page.getByText('Optional: plan another test', {exact: true}).click();
-  await page.locator('#plan-task').fill('Prepare a client meeting');
-  await page.locator('#plan-sources').fill('Current approved procedure');
-  await page.locator('#plan-reviewer').fill('Manager checks factual accuracy');
-  const planDownload = page.waitForEvent('download');
-  await page.locator('[data-action="export-plan"]').click();
-  assert.match(await fs.readFile(await (await planDownload).path(), 'utf8'), /Manager checks factual accuracy/);
   await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#cancel-reset').click();
-  assert.equal(await page.locator('#plan-task').inputValue(), 'Prepare a client meeting');
+  assert.match(await page.locator('#review-notes').inputValue(), /Use 8 staff/);
   await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#confirm-reset').click();
   await page.waitForURL(url => url.hash === '' || url.hash === '#briefing');
@@ -307,7 +304,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: six steps, four paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, source review, quiz, exports, progress, reset and privacy.');
+  console.log('PASS: five steps, four paths, desktop/mobile, prompts, project ZIP, source pack, local brief import, source review, quiz, exports, progress, reset and privacy.');
 } finally {
   await browser.close();
 }

@@ -13,7 +13,7 @@ Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learn
 - [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): check and revise a deliberately flawed sample.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-In Step 2, separate the CRM snapshot (01) from the four shared files: Useful Resources, question bank, procedure and note template (02–05). Capture a recurring instruction in Step 3. Can a new hire use the brief without a walkthrough? Check the staff count and revise the brief. In Step 6, improve the manager’s instruction and download it with the reusable prompt. For another case, use a clean project with the same guidance and team files. Add only the new client’s CRM snapshot.
+In Step 2, separate the CRM snapshot (01) from the four shared files: Useful Resources, question bank, procedure and note template (02–05). Capture a recurring instruction in Step 3. Can a new hire use the brief without a walkthrough? In Step 5, check the staff count, revise the brief and download it with your review notes. For another case, use a clean project with the same guidance and team files. Add only the new client’s CRM snapshot.
 
 ## Run and publish
 
@@ -31,7 +31,7 @@ GitHub Pages serves the committed `docs/` directory from `main`. Both dev and bu
 
 - No analytics, backend, AI API calls, credentials, or real client records.
 - Only step completion is saved to localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
-- Drafts, locally imported text, review notes, and test plans stay in browser memory until reset or reload. Downloads are separate copies. No file or chat sync is performed. Copying a prompt and sending it in another app is a separate user action.
+- Drafts, locally imported text and review notes stay in browser memory until reset or reload. Downloads are separate copies. No file or chat sync is performed. Copying a prompt and sending it in another app is a separate user action.
 - Self-checks are not automated fact verification or manager approval.
 - Source files retain the fixed fictional case dates. Useful Resources lists ten public links contributed by consultants across the organization and approved for client use. The brief should use at most two relevant links with the original URLs and a reason for each. The public pack replaces private Drive links with filenames and calls the question document `Session Question Bank` throughout.
 - The source pack excludes facilitator-only answer notes and the archived procedure. The separate self-check explains its own answers after submission.
