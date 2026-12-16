@@ -33,10 +33,10 @@ const files = [
     file: '02-resource-index.txt',
     title: 'Useful Resources',
     category: 'Client referrals',
-    version: 'Approved for client use · 10 links',
+    version: '10 links · 2 Dec 2026',
     heading: 'Useful Resources | Common Ground Consulting',
-    record: 'Approved for client use | 2 December 2026',
-    introduction: 'Consultants across Common Ground gathered these links. Our team approved them for client use.',
+    record: '10 client resources | 2 December 2026',
+    introduction: 'Consultants across Common Ground collected these links. Choose up to two that fit the client’s needs.',
     sections: [
       ['Financing and capital', [
         { name: 'SBA 504 Loans', description: 'Financing for commercial property and long-term equipment.', url: 'https://www.sba.gov/loans/504-loans/' },
@@ -99,19 +99,19 @@ const files = [
     file: '04-onboarding-sop.txt',
     title: 'Onboarding procedure',
     category: 'Current policy',
-    version: 'v2.0 · approved 20 Nov',
+    version: 'v2.0 · 20 Nov 2026',
     heading: 'Consultant onboarding | First meeting',
-    record: 'Practice SOP v2.0 | Approved 20 November 2026 | Replaces v1.0',
+    record: 'Practice SOP v2.0 | Effective 20 November 2026 | Replaces v1.0',
     sections: [
       ['Before the meeting', [
         'The intake coordinator assigns the client and confirms access.',
-        'Check the latest CRM record and approved files.',
+        'Check the latest CRM record and current team files.',
         'Choose four questions from the Session Question Bank.',
       ]],
       ['Check the brief', [
-        'Use approved files only. Cite filenames and dates. Label estimates.',
-        'Flag gaps and conflicts for the manager. Have a person review the brief.',
-        'Never share passwords or put client data in an unapproved tool.',
+        'Use only the five practice files. Cite filenames and dates. Label estimates.',
+        'Flag specific gaps or conflicts under “Requires Review.” Check the source before confirming a correction.',
+        'Never share passwords or enter real client data in this exercise.',
       ]],
       ['During the meeting', [
         'Confirm the goal, map the workflow and agree on one next step.',
@@ -119,7 +119,7 @@ const files = [
       ]],
       ['After the meeting', [
         'Use the template. The CRM note is due by the end of the next business day.',
-        'The onboarding manager reviews the first note before approval.',
+        'Record the client’s goal, findings, open questions and next action with an owner and due date.',
         'For practice, save a draft only. Do not submit it to a live CRM.',
       ]],
     ],
@@ -129,9 +129,9 @@ const files = [
     file: '05-session-note-template.txt',
     title: 'First-session note',
     category: 'After the meeting',
-    version: 'v2.0 · approved 20 Nov',
+    version: 'v2.0 · 20 Nov 2026',
     heading: 'First-session note | Blank template',
-    record: 'Practice template v2.0 | Approved 20 November 2026',
+    record: 'Practice template v2.0 | Effective 20 November 2026',
     sections: [
       ['When to use this note', [
         'Complete it after the meeting. Do not infer outcomes from intake notes.',
@@ -149,10 +149,9 @@ const files = [
       ['Agreed next step', [
         'Action: ___  Owner: ___  Due date: ___  Follow-up needed: ___',
       ]],
-      ['Manager review', [
+      ['Sources and privacy', [
         'Sources used: ___  Sensitive details removed: ___',
-        'Prepared by: ___  Onboarding manager: ___',
-        'Review status: Draft / Changes needed / Approved',
+        'Prepared by: ___',
       ]],
     ],
   },

@@ -53,23 +53,23 @@ function stepTitle(step) {
   if (step.id === 'setup' && state.mode === 'chat') return 'Try the instructions in one chat';
   return step.title;
 }
-const sampleDraft = `Beacon IT Repair | Draft for manager review
+const sampleDraft = `Beacon IT Repair | First-session brief
 
-Client context
+Client Context
 Repair tickets often reach technicians without key details. The owner wants a standardized intake checklist.
 
-Suggested questions
+Suggested Questions
 - Workflow: Can you walk me through a recent repair ticket?
 - Handoffs: Which details does a technician need before starting a repair?
 - Ownership: Who could test the checklist?
 - Evidence: How would you know the checklist helped?
 
-Client resource
+Useful Resources
 ASQ Process Mapping: Trace a repair ticket from the front desk to a technician to see where information gets lost.
 https://asq.org/quality-resources/flowchart
 
-Preparation and next steps
-Review the CRM snapshot and the onboarding procedure. Draft the first note by the end of the next business day. The onboarding manager reviews it.
+First-Session Note
+By the end of the next business day, record the goal, findings, open questions and next action with an owner and due date.
 
 Requires Review
 - Employee count: 01-crm-snapshot.txt lists 6 employees on 24 November and 8 on 30 November. Which entry should I use?
@@ -79,7 +79,7 @@ Sources: 01-crm-snapshot.txt (1 Dec); 02-resource-index.txt (2 Dec); 03-session-
 const claims = [
   { text: 'Beacon has eight staff.', correct: 'supported', source: 'crm', explanation: 'The 30 November correction supersedes the earlier six-person count.' },
   { text: 'The CRM includes the first meeting link.', correct: 'correction', source: 'crm', explanation: 'The CRM says the link is missing. The onboarding procedure says the intake coordinator confirms access.' },
-  { text: 'The first session note is due within five business days.', correct: 'correction', source: 'sop', explanation: 'Current SOP v2.0 requires the note by the end of the next business day, with manager review.' },
+  { text: 'The first session note is due within five business days.', correct: 'correction', source: 'sop', explanation: 'Current SOP v2.0 requires the note by the end of the next business day.' },
   { text: 'The owner requested financing for new equipment.', correct: 'missing', source: 'crm', explanation: 'The owner asked for an intake checklist. A loan link in Useful Resources is not evidence of a financing need.' },
   { text: 'The intake coordinator assigns the consultant.', correct: 'supported', source: 'sop', explanation: 'The current procedure assigns this responsibility to the intake coordinator.' },
 ];
@@ -87,9 +87,9 @@ const checklist = [
   ['independent', 'Next steps are clear.'],
   ['facts', 'Client context cites the verified count and dated correction.'],
   ['flags', 'Only the headcount flag was removed. The missing meeting link is still open.'],
-  ['questions', 'Suggested questions come from the Session Question Bank.'],
+  ['questions', 'Four questions fit the client and keep their question-bank categories.'],
   ['sources', 'Up to two links match Useful Resources. Each addresses a client need.'],
-  ['procedure', 'Note deadline and reviewer match the procedure.'],
+  ['procedure', 'The first-session note lists what to record and when it’s due.'],
   ['gaps', 'Unanswered questions are flagged.'],
 ];
 function promptBlock(key, title) {
@@ -180,19 +180,19 @@ function setup() {
         <ul>${[
           ['file-text','Start Here.txt','Practice steps and prompts'],
           ['file-text','AGENTS.md','Assistant instructions'],
-          ['folder','Approved Resources','Useful Resources, question bank, procedure and note template'],
+          ['folder','Useful Resources','Client links, question bank, procedure and note template'],
           ['folder','Client Records','Beacon IT Repair snapshot'],
           ['folder','Working Documents','First-Session Brief.md'],
         ].map(([symbol,name,hint])=>`<li>${icon(symbol)}<div>${name}<small>${hint}</small></div></li>`).join('')}</ul>
       </section>
     </div>
-    <div class="callout"><h2>3. <a href="#draft">Send the first prompt</a></h2><p>Wait for one fact, one gap and a question.</p></div>
+    <div class="callout"><h2>3. <a href="#draft">Send the first prompt</a></h2><p>Check that both employee counts are flagged before drafting.</p></div>
     <details class="help"><summary>Preview the assistant’s role</summary><pre>${escape(instructions)}</pre></details>
     ${fileSection}
     <div class="actions">${button('download-pack', 'Download sources only', 'download')}</div>`;
 }
 function draft() {
-  if (state.mode === 'review') return `<p class="lead">Read “Requires Review.” Which item can you resolve from the CRM?</p>
+  if (state.mode === 'review') return `<p class="lead">Review each section. What would you correct, refine or expand? Check both employee counts against the CRM.</p>
     <section class="prompt-block"><div class="prompt-heading"><span>${icon('file-text')}Practice draft</span>${button('resources','Check sources','folder-open','small')}</div><pre>${escape(sampleDraft)}</pre></section>
     <div class="actions"><a class="button primary" href="#review">${icon('file-text')}Edit the practice draft</a></div>`;
   const chatContext = { codex: 'your local Codex chat', chatgpt: 'the same project chat', chat: 'one ChatGPT conversation' }[state.mode];
@@ -202,7 +202,7 @@ function draft() {
       <p>Leave the employee count unconfirmed for now.</p>
       <div class="focus-options" role="group" aria-label="Meeting focus">${Object.entries(focuses).map(([key,label])=>`<button data-action="focus" data-focus="${key}" aria-pressed="${state.focus === key}">${label}</button>`).join('')}</div>
       ${promptBlock('draft', '3. Draft the one-page brief')}</section>
-    <p>Look for both dated counts under “Requires Review.” Keep the draft open for Step 5.</p>`;
+    <p>Review each section. What would you change? Leave both counts under “Requires Review” until Step 5.</p>`;
 }
 function reviewAction() {
   if (!state.headcount) return '';
@@ -235,7 +235,7 @@ function review() {
         <textarea id="review-notes" rows="2" placeholder="Record what you checked.">${escape(state.reviewNotes)}</textarea>
       </details>
       ${button('export-work', 'Download brief and review notes', 'download', 'primary')}
-      <p class="fine">Draft for manager review. Nothing is submitted.</p>
+      <p class="fine">Download your work before closing this tab. Nothing is submitted.</p>
     </section>
     <details class="help quiz" ${state.submitted ? 'open' : ''}><summary>Extra practice: check five claims</summary><p>For each statement, decide whether it is supported, needs correction, or is missing from the sources.</p><form id="evidence-form"><div class="claims">${claims.map((claim, i) => `<fieldset class="claim"><legend><span>0${i + 1}</span>${escape(claim.text)}</legend><div class="choices">${[['supported','Supported'],['correction','Needs correction'],['missing','Not in sources']].map(([value,label]) => `<label><input type="radio" name="claim-${i}" value="${value}" ${state.answers[i] === value ? 'checked' : ''} required>${label}</label>`).join('')}</div>${state.submitted ? `<div class="claim-feedback ${state.answers[i] === claim.correct ? 'correct' : ''}"><strong>${state.answers[i] === claim.correct ? 'Correct.' : 'Recheck this claim.'}</strong> ${escape(claim.explanation)} ${sourceLink(claim.source)}</div>` : ''}</fieldset>`).join('')}</div><div class="actions">${button('check-answers', 'Check my reasoning', 'clipboard-check', 'secondary', 'type="submit"')}<span id="quiz-result" role="status">${state.submitted ? `${claims.filter((c,i) => c.correct === state.answers[i]).length} of 5 judgments correct. Review the source explanations above.` : ''}</span></div></form></details>`;
 }
@@ -293,7 +293,7 @@ let modalSource = 'crm';
 function openSources(id = modalSource) {
   const source = sources.find(s => s.id === id) || sources[0]; modalSource = source.id;
   const dialog = document.querySelector('#source-dialog');
-  dialog.innerHTML = `<div class="dialog-header"><div><span class="eyebrow">APPROVED PRACTICE MATERIAL</span><h2 id="source-dialog-title">${escape(source.title)}</h2></div><button class="icon-button" data-action="close-sources" title="Close sources" aria-label="Close sources">${icon('x')}</button></div><div class="source-dialog-grid"><nav aria-label="Source files">${sources.map(s => `<button data-action="source" data-source="${s.id}" ${s.id === source.id ? 'aria-current="true"' : ''}>${icon('file-text')}${escape(s.title)}</button>`).join('')}</nav><div class="source-content">${sourceView(source)}</div></div><div class="dialog-footer">${state.mode === 'codex' ? codexDownload() : ''}${button('download-source', 'Download this file', 'download', 'secondary', `data-source="${source.id}"`)}${button('download-pack', 'Download five sources', 'folder-open')}</div>`;
+  dialog.innerHTML = `<div class="dialog-header"><div><span class="eyebrow">PRACTICE MATERIAL</span><h2 id="source-dialog-title">${escape(source.title)}</h2></div><button class="icon-button" data-action="close-sources" title="Close sources" aria-label="Close sources">${icon('x')}</button></div><div class="source-dialog-grid"><nav aria-label="Source files">${sources.map(s => `<button data-action="source" data-source="${s.id}" ${s.id === source.id ? 'aria-current="true"' : ''}>${icon('file-text')}${escape(s.title)}</button>`).join('')}</nav><div class="source-content">${sourceView(source)}</div></div><div class="dialog-footer">${state.mode === 'codex' ? codexDownload() : ''}${button('download-source', 'Download this file', 'download', 'secondary', `data-source="${source.id}"`)}${button('download-pack', 'Download five sources', 'folder-open')}</div>`;
   paintIcons();
   if (!dialog.open) dialog.showModal();
 }
@@ -316,7 +316,7 @@ document.addEventListener('click', event => {
   if (action === 'load-file') document.querySelector('#brief-file').click();
   if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt);
   if (action === 'download-source') { const s = sources.find(s => s.id === el.dataset.source); download(s.file, s.content); }
-  if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
+  if (action === 'download-pack') { download('common-ground-practice-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
   if (action === 'sample') {
     if (state.draft.trim() && state.draft !== sampleDraft && !window.confirm('Replace the writing in this tab with the practice draft? Download your work first.')) return;
     state.draft = sampleDraft; state.checks = {}; state.headcount = '';
@@ -324,7 +324,7 @@ document.addEventListener('click', event => {
   }
   if (action === 'export-work') {
     if (!state.draft.trim()) { toast('Add a draft before downloading your work.'); document.querySelector('#draft-text').focus(); return; }
-    download('first-session-brief-and-review.md', `# First-session brief\n\nStatus: Draft for manager review. Fictional training case.\n\n${state.draft}\n\n## Review notes\n${state.reviewNotes || 'No review notes recorded.'}\n\n## Self-review checklist\n${checklist.map(([id,label]) => `- [${state.checks[id] ? 'x' : ' '}] ${label}`).join('\n')}\n\nNo automated validation or manager approval has been performed by this site.\n`);
+    download('first-session-brief-and-review.md', `# First-session brief\n\nFictional training case.\n\n${state.draft}\n\n## Review notes\n${state.reviewNotes || 'No review notes recorded.'}\n\n## Self-review checklist\n${checklist.map(([id,label]) => `- [${state.checks[id] ? 'x' : ' '}] ${label}`).join('\n')}\n`);
   }
   if (action === 'print') window.print();
   if (action === 'reset') document.querySelector('#reset-dialog').showModal();

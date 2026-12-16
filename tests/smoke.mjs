@@ -16,6 +16,13 @@ const checkNoPicker = async tab => assert.equal(await tab.locator('#practice-pat
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
+const statusFields = /manager review|human review outstanding|approved resources|review status|draft status|approved for client use/i;
+const sections = ['Client Context', 'Suggested Questions', 'Useful Resources', 'First-Session Note'];
+const checkReview = text => {
+  assert.ok(text.includes('ask me in chat to review ' + sections.slice(0, 3).join(', ') + ' and ' + sections[3]));
+  assert.match(text, /Wait for my feedback before revising/);
+  assert.doesNotMatch(text, statusFields);
+};
 const routes = ['briefing', 'sources', 'setup', 'draft', 'review'];
 const checkConfirmation = async (mode) => {
   const copy = page.locator('[data-prompt="revise"]');
@@ -34,7 +41,7 @@ const checkConfirmation = async (mode) => {
   assert.match(prompt, /30 November correction in 01-crm-snapshot.txt: Beacon IT Repair has 8 employees/);
   assert.match(prompt, /Remove only the headcount flag/);
   assert.match(prompt, /Leave the missing meeting link open/);
-  assert.match(prompt, /Keep all other wording, citations and the draft status unchanged/);
+  assert.match(prompt, /Keep all other wording and citations unchanged/);
   assert.equal(prompt.includes(briefPath), mode === 'codex');
   assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), prompt);
   return prompt;
@@ -119,7 +126,9 @@ try {
   assert.match(instructions, /Requires Review.*until a person checks the source/);
   assert.doesNotMatch(instructions, /November|8 employees|Beacon/);
   assert.match(opener, /both entries with dates/);
-  assert.match(instructions, /Useful Resources.*approved for client use.*up to two resources.*original URL.*explain.*If none fit/);
+  checkReview(instructions);
+  assert.match(instructions, /Useful Resources.*up to two resources.*original URL.*explain.*If none fit/);
+  assert.match(instructions, /only for specific conflicts or missing details/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(new URL(page.url()).searchParams.get('path'), 'review');
@@ -167,9 +176,10 @@ try {
   assert.ok(read('Start Here.txt').includes(opener));
   assert.match(read(briefPath), /## Requires Review/);
   assert.doesNotMatch(read('Start Here.txt'), /Step 6/i);
-  assert.match(read(briefPath), /Draft for manager review/);
+  for (const heading of sections) assert.ok(read(briefPath).includes('## ' + heading));
+  for (const path in files) assert.doesNotMatch(path + new TextDecoder().decode(files[path]), statusFields);
   for (const source of sources) {
-    const path = `${source.id === 'crm' ? 'Client Records' : 'Approved Resources'}/${source.file}`;
+    const path = `${source.id === 'crm' ? 'Client Records' : 'Useful Resources'}/${source.file}`;
     assert.ok(read('AGENTS.md').includes(path));
     assert.equal(read(path).trim(), source.content.trim());
   }
@@ -220,6 +230,7 @@ try {
   await page.locator('[data-prompt="draft"]').click();
   const plainChat = await page.evaluate(() => navigator.clipboard.readText());
   assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
+  checkReview(plainChat);
   assert.match(plainChat, /Keep both dated counts only under "Requires Review"/);
   await page.locator('a.step-link[href="#review"]').click();
   await checkConfirmation('chat');
@@ -227,6 +238,7 @@ try {
   await page.locator('[data-focus="checklist"]').click();
   await page.locator('[data-prompt="draft"]').click();
   const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
+  checkReview(draftPrompt);
   assert.match(draftPrompt, /the intake checklist/);
   assert.match(draftPrompt, /up to two links from Useful Resources/);
   assert.ok(draftPrompt.includes(briefPath));
@@ -274,6 +286,8 @@ try {
   await page.getByRole('link', { name: 'Edit the practice draft' }).click();
   await page.waitForURL(url => url.hash === '#review');
   const practice = await page.locator('#draft-text').inputValue();
+  assert.doesNotMatch(practice, statusFields);
+  for (const heading of sections) assert.ok(practice.split('\n').includes(heading));
   assert.match(practice, /Requires Review[\s\S]*6 employees on 24 November and 8 on 30 November/);
   assert.doesNotMatch(practice.split('Requires Review')[0], /six employees|eight employees|\d employees/);
   await checkConfirmation('review');
@@ -291,7 +305,9 @@ try {
   await page.screenshot({ path: 'test-results/review-feedback.png', fullPage: true });
   const draftDownload = page.waitForEvent('download');
   await page.locator('[data-action="export-work"]').click();
-  assert.match(await fs.readFile(await (await draftDownload).path(), 'utf8'), /Verified practice content/);
+  const exported = await fs.readFile(await (await draftDownload).path(), 'utf8');
+  assert.match(exported, /Verified practice content/);
+  assert.doesNotMatch(exported, statusFields);
   const storage = await page.evaluate(() => JSON.stringify(localStorage));
   assert.doesNotMatch(storage, /Verified practice content|Use 8 staff/);
   await page.locator('#draft-text').fill('word '.repeat(250));

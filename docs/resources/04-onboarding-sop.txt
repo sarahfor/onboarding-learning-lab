@@ -1,15 +1,15 @@
 Consultant onboarding | First meeting
-Practice SOP v2.0 | Approved 20 November 2026 | Replaces v1.0
+Practice SOP v2.0 | Effective 20 November 2026 | Replaces v1.0
 
 Before the meeting
 - The intake coordinator assigns the client and confirms access.
-- Check the latest CRM record and approved files.
+- Check the latest CRM record and current team files.
 - Choose four questions from the Session Question Bank.
 
 Check the brief
-- Use approved files only. Cite filenames and dates. Label estimates.
-- Flag gaps and conflicts for the manager. Have a person review the brief.
-- Never share passwords or put client data in an unapproved tool.
+- Use only the five practice files. Cite filenames and dates. Label estimates.
+- Flag specific gaps or conflicts under “Requires Review.” Check the source before confirming a correction.
+- Never share passwords or enter real client data in this exercise.
 
 During the meeting
 - Confirm the goal, map the workflow and agree on one next step.
@@ -17,5 +17,5 @@ During the meeting
 
 After the meeting
 - Use the template. The CRM note is due by the end of the next business day.
-- The onboarding manager reviews the first note before approval.
+- Record the client’s goal, findings, open questions and next action with an owner and due date.
 - For practice, save a draft only. Do not submit it to a live CRM.

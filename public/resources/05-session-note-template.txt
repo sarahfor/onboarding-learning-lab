@@ -1,5 +1,5 @@
 First-session note | Blank template
-Practice template v2.0 | Approved 20 November 2026
+Practice template v2.0 | Effective 20 November 2026
 
 When to use this note
 - Complete it after the meeting. Do not infer outcomes from intake notes.
@@ -17,7 +17,6 @@ What you learned
 Agreed next step
 - Action: ___  Owner: ___  Due date: ___  Follow-up needed: ___
 
-Manager review
+Sources and privacy
 - Sources used: ___  Sensitive details removed: ___
-- Prepared by: ___  Onboarding manager: ___
-- Review status: Draft / Changes needed / Approved
+- Prepared by: ___
