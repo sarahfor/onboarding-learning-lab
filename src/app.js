@@ -1,10 +1,10 @@
-import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp } from 'lucide';
+import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, Flag, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp } from 'lucide';
 import { checklist, checklistText, draftPrompt, emailPrompt, focuses, instructions, projectFile, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources, session, emailTemplate } from './sources.js';
 import './style.css';
 
-const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp };
+const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, Flag, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp };
 const base = import.meta.env.BASE_URL;
 const storageKey = 'common-ground-learning-v1';
 const defaultMode = 'chatgpt';
@@ -276,7 +276,7 @@ function clientEmail() {
       <details class="help email-template"><summary>05 · Templates: Client email</summary><pre>${escape(emailTemplate)}</pre></details>
       ${!state.briefUpdated ? '<p class="notice"><a href="#review">Check and update the brief</a> before drafting the email.</p>' :
         practice ? `<pre class="email-copy">${escape(sampleEmail())}</pre>` : promptBlock('email', 'Draft the consultation email')}
-      <h2 class="callout email-close">Review the email</h2>
+      <p class="email-close">${icon('flag')}Review the email</p>
     </section></div>`;
 }
 const views = [briefing, reviewSources, setup, review, clientEmail];

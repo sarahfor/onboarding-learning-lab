@@ -202,7 +202,21 @@ dialog::backdrop { background: #16263a75; }
 .email-template { border-top: 1px solid var(--line); margin-bottom: 20px; }
 .email-template summary { color: var(--blue); }
 .email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
-.email-close { font-size: 18px; padding: 16px 20px; }
+.email-close {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  margin: 0;
+  border-left: 3px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.email-close svg { width: 16px; height: 16px; color: var(--blue); }
 .lesson-end { margin: 20px 0 32px; }
 @media (max-height: 635px) { .crm-card { position: static; } }
 @media (max-width: 1040px) { .review-layout { gap: 22px; } }
