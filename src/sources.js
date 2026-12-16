@@ -105,7 +105,7 @@ const files = [
     sections: [
       ['Before the meeting', [
         'The intake coordinator assigns the client and confirms access.',
-        'Check the latest CRM record and approved files. Flag missing access.',
+        'Check the latest CRM record and approved files.',
         'Choose four questions from the Session Question Bank.',
       ]],
       ['Check the brief', [
