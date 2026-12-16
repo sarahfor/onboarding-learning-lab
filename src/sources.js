@@ -31,29 +31,37 @@ const files = [
   {
     id: 'index',
     file: '02-resource-index.txt',
-    title: 'Approved resource index',
-    category: 'Source selection',
-    version: 'Updated 2 Dec 2026',
-    heading: 'Common Ground Consulting | Approved files',
-    record: 'Team resource index | Updated 2 December 2026',
+    title: 'Useful Resources',
+    category: 'Client referrals',
+    version: 'Approved for client use · 10 links',
+    heading: 'Useful Resources | Common Ground Consulting',
+    record: 'Approved for client use | 2 December 2026',
+    introduction: 'Consultants across Common Ground gathered these links. Our team approved them for client use.',
     sections: [
-      ['Replace for each client', [
-        '01-crm-snapshot.txt: Use the assigned client’s latest approved record.',
+      ['Financing and capital', [
+        { name: 'SBA 504 Loans', description: 'Financing for commercial property and long-term equipment.', url: 'https://www.sba.gov/loans/504-loans/' },
+        { name: 'SBA 7(a) Loans', description: 'Working capital, equipment purchases and expansion.', url: 'https://www.sba.gov/loans/7a-loans/' },
       ]],
-      ['Reuse across clients', [
-        '02-resource-index.txt: Use this index to check which files are approved.',
-        '03-session-question-bank.txt: Choose four questions to adapt.',
-        '04-onboarding-sop.txt: Check the rules for the first meeting.',
-        '05-session-note-template.txt: Record outcomes after the meeting.',
+      ['Taxes and registration', [
+        { name: 'IRS Employer Identification Number', description: 'Apply for a federal business tax ID.', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number' },
+        { name: 'IRS Estimated Taxes', description: 'Check payment requirements and due dates.', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes' },
       ]],
-      ['Check the versions', [
-        'Question bank: v3.0, updated 2 December.',
-        'Procedure and note template: v2.0, approved 20 November.',
-        'Check approval dates, not upload dates. Do not use SOP v1.0.',
+      ['Business operations', [
+        { name: 'ASQ Process Mapping', description: 'Map a workflow and identify handoffs.', url: 'https://asq.org/quality-resources/flowchart' },
+        { name: 'Smartsheet Service Request Forms', description: 'Adapt a form to capture intake details.', url: 'https://www.smartsheet.com/content/service-request-forms-templates' },
+        { name: 'ASQ Check Sheet', description: 'Track how often errors or missing details occur.', url: 'https://asq.org/quality-resources/check-sheet' },
       ]],
-      ['Missing access', [
-        'Ask the intake coordinator for missing files or meeting access.',
-        'Cite these filenames. No live links, logins or contact details are provided.',
+      ['Business planning and strategy', [
+        { name: 'SBA Business Plan Guide', description: 'Choose a format and draft a business plan.', url: 'https://www.sba.gov/counseling/plan-your-business/' },
+        { name: 'Census Business Builder', description: 'Compare local markets and customer demographics.', url: 'https://www.census.gov/data/data-tools/cbb.html' },
+      ]],
+      ['Technology and software selection', [
+        { name: 'BDC IT Needs Assessment', description: 'Identify business needs before choosing software.', url: 'https://www.bdc.ca/en/articles-tools/technology/invest-technology/5-steps-for-an-it-needs-assessment' },
+      ]],
+      ['Consultant guidance', [
+        'Choose up to two resources that address the client’s stated needs. If none fit, omit them.',
+        'Use each original URL and explain how it helps the client.',
+        'Do not recommend financial products or give individualized tax advice.',
       ]],
     ],
   },
@@ -150,10 +158,16 @@ const files = [
   },
 ];
 
+function sourceBullet(item) {
+  if (typeof item === 'string') return '- ' + item;
+  return `- ${item.name}: ${item.description}\n  ${item.url}`;
+}
+
 export const sources = files.map(source => ({
   ...source,
   content: [
     source.heading + '\n' + source.record,
-    ...source.sections.map(([heading, items]) => [heading, ...items.map(item => '- ' + item)].join('\n')),
+    ...(source.introduction ? [source.introduction] : []),
+    ...source.sections.map(([heading, items]) => [heading, ...items.map(sourceBullet)].join('\n')),
   ].join('\n\n'),
 }));

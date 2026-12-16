@@ -1,20 +1,39 @@
-Common Ground Consulting | Approved files
-Team resource index | Updated 2 December 2026
+Useful Resources | Common Ground Consulting
+Approved for client use | 2 December 2026
 
-Replace for each client
-- 01-crm-snapshot.txt: Use the assigned client’s latest approved record.
+Consultants across Common Ground gathered these links. Our team approved them for client use.
 
-Reuse across clients
-- 02-resource-index.txt: Use this index to check which files are approved.
-- 03-session-question-bank.txt: Choose four questions to adapt.
-- 04-onboarding-sop.txt: Check the rules for the first meeting.
-- 05-session-note-template.txt: Record outcomes after the meeting.
+Financing and capital
+- SBA 504 Loans: Financing for commercial property and long-term equipment.
+  https://www.sba.gov/loans/504-loans/
+- SBA 7(a) Loans: Working capital, equipment purchases and expansion.
+  https://www.sba.gov/loans/7a-loans/
 
-Check the versions
-- Question bank: v3.0, updated 2 December.
-- Procedure and note template: v2.0, approved 20 November.
-- Check approval dates, not upload dates. Do not use SOP v1.0.
+Taxes and registration
+- IRS Employer Identification Number: Apply for a federal business tax ID.
+  https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number
+- IRS Estimated Taxes: Check payment requirements and due dates.
+  https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes
 
-Missing access
-- Ask the intake coordinator for missing files or meeting access.
-- Cite these filenames. No live links, logins or contact details are provided.
+Business operations
+- ASQ Process Mapping: Map a workflow and identify handoffs.
+  https://asq.org/quality-resources/flowchart
+- Smartsheet Service Request Forms: Adapt a form to capture intake details.
+  https://www.smartsheet.com/content/service-request-forms-templates
+- ASQ Check Sheet: Track how often errors or missing details occur.
+  https://asq.org/quality-resources/check-sheet
+
+Business planning and strategy
+- SBA Business Plan Guide: Choose a format and draft a business plan.
+  https://www.sba.gov/counseling/plan-your-business/
+- Census Business Builder: Compare local markets and customer demographics.
+  https://www.census.gov/data/data-tools/cbb.html
+
+Technology and software selection
+- BDC IT Needs Assessment: Identify business needs before choosing software.
+  https://www.bdc.ca/en/articles-tools/technology/invest-technology/5-steps-for-an-it-needs-assessment
+
+Consultant guidance
+- Choose up to two resources that address the client’s stated needs. If none fit, omit them.
+- Use each original URL and explain how it helps the client.
+- Do not recommend financial products or give individualized tax advice.

@@ -43,7 +43,7 @@ function promptText(key) {
   switch (key) {
     case 'instructions': return projectInstructions(state.rule);
     case 'opener':
-      if (state.mode === 'chat') return [projectInstructions(state.rule), 'Approved fictional sources (reference only):', caseFiles, opener].join('\n\n');
+      if (state.mode === 'chat') return [projectInstructions(state.rule), 'Practice sources (fictional case, real public resources):', caseFiles, opener].join('\n\n');
       if (state.mode === 'codex' && state.rule.trim()) return `Additional manager guidance: ${state.rule.trim()}\n\n${opener}`;
       return opener;
     case 'draft': return draftPrompt(state.mode, state.focus);
@@ -82,6 +82,10 @@ Suggested questions
 - Ownership: Who could test the checklist?
 - Evidence: How would you know the checklist helped?
 
+Client resource
+ASQ Process Mapping: Trace a repair ticket from the front desk to a technician to see where information gets lost.
+https://asq.org/quality-resources/flowchart
+
 Preparation and next steps
 Review the CRM snapshot and the onboarding procedure. Submit the first note within five business days.
 
@@ -91,16 +95,16 @@ The first meeting link is missing. Who can confirm access?
 Sources: 01-crm-snapshot.txt; 02-resource-index.txt; 03-session-question-bank.txt; 04-onboarding-sop.txt; 05-session-note-template.txt.`;
 const claims = [
   { text: 'Beacon has eight staff.', correct: 'supported', source: 'crm', explanation: 'The 30 November correction supersedes the earlier six-person count.' },
-  { text: 'The CRM includes the first meeting link.', correct: 'correction', source: 'crm', explanation: 'The CRM says the link is missing. Check the approved resource index for who can confirm access.' },
+  { text: 'The CRM includes the first meeting link.', correct: 'correction', source: 'crm', explanation: 'The CRM says the link is missing. The onboarding procedure says the intake coordinator confirms access.' },
   { text: 'The first session note is due within five business days.', correct: 'correction', source: 'sop', explanation: 'Current SOP v2.0 requires the note by the end of the next business day, with manager review.' },
-  { text: 'The client uses ServiceNow to manage tickets.', correct: 'missing', source: 'crm', explanation: 'The ticketing platform is not named. Ask for confirmation; do not infer it.' },
+  { text: 'The owner requested financing for new equipment.', correct: 'missing', source: 'crm', explanation: 'The owner asked for an intake checklist. A loan link in Useful Resources is not evidence of a financing need.' },
   { text: 'The intake coordinator assigns the consultant.', correct: 'supported', source: 'sop', explanation: 'The current procedure assigns this responsibility to the intake coordinator.' },
 ];
 const checklist = [
   ['independent', 'Next steps are clear.'],
   ['facts', 'Facts match the CRM.'],
   ['questions', 'Suggested questions come from the Session Question Bank.'],
-  ['sources', 'Sources and links are accurate.'],
+  ['sources', 'Up to two links match Useful Resources. Each addresses a client need.'],
   ['procedure', 'Note deadline and reviewer match the procedure.'],
   ['gaps', 'Unanswered questions are flagged.'],
 ];
@@ -158,7 +162,7 @@ function reviewSources() {
   return `<p class="lead">A new client is assigned. Which file changes?</p>
     ${sourceList()}
     <details class="help"><summary>Check your answer</summary>
-      <p><strong>Keep:</strong> approved resource index, question bank, procedure and note template (02, 03, 04, 05).</p>
+      <p><strong>Keep:</strong> Useful Resources, question bank, procedure and note template (02, 03, 04, 05).</p>
       <p><strong>Replace:</strong> the CRM snapshot (01) for each new client.</p>
     </details>`;
 }
@@ -197,7 +201,7 @@ function setup() {
         <ul>${[
           ['file-text','Start Here.txt','Practice steps and prompts'],
           ['file-text','AGENTS.md','Assistant instructions'],
-          ['folder','Approved Resources','Procedure, note template, index and question bank'],
+          ['folder','Approved Resources','Useful Resources, question bank, procedure and note template'],
           ['folder','Client Records','Beacon IT Repair snapshot'],
           ['folder','Working Documents','First-Session Brief.md'],
         ].map(([symbol,name,hint])=>`<li>${icon(symbol)}<div>${name}<small>${hint}</small></div></li>`).join('')}</ul>
@@ -216,7 +220,7 @@ function draft() {
   return `<p class="lead">Send both prompts in ${chatContext}, one at a time.</p>
     ${promptBlock('opener', '1. Ask for one fact and one gap')}
     <section><h2>2. Choose a meeting focus</h2>
-      <p>Check one fact in the ${sourceLink('crm', 'CRM snapshot')}</p>
+      <p>Check one fact in the ${sourceLink('crm', 'CRM snapshot')}. Which links from ${sourceLink('index', 'Useful Resources')} fit?</p>
       <div class="focus-options" role="group" aria-label="Meeting focus">${Object.entries(focuses).map(([key,label])=>`<button data-action="focus" data-focus="${key}" aria-pressed="${state.focus === key}">${label}</button>`).join('')}</div>
       ${promptBlock('draft', '3. Request the one-page brief')}</section>
     <p>${state.mode === 'codex' ? `Load <strong>${briefPath}</strong> in Step 5.` : 'Copy the brief for Step 5.'}</p>`;
@@ -298,12 +302,17 @@ function updateCount() {
   el.textContent = `${count} words · target: fewer than 250`;
   el.classList.toggle('over-limit', count >= 250);
 }
+function sourceItem(item) {
+  if (typeof item === 'string') return escape(item);
+  return `<a href="${escape(item.url)}" target="_blank" rel="noopener noreferrer">${escape(item.name)}</a>: ${escape(item.description)}`;
+}
 function sourceView(source) {
   return `<article class="source-record">
     <h3>${escape(source.heading)}</h3>
     <p class="source-version">${escape(source.record)} · ${escape(source.file)}</p>
+    ${source.introduction ? `<p class="source-intro">${escape(source.introduction)}</p>` : ''}
     ${source.sections.map(([heading, items]) => `<h4>${escape(heading)}</h4>
-      <ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`).join('')}
+      <ul>${items.map(item => `<li>${sourceItem(item)}</li>`).join('')}</ul>`).join('')}
   </article>`;
 }
 
@@ -335,7 +344,7 @@ document.addEventListener('click', event => {
   if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt);
   if (action === 'export-instructions') download('onboarding-instructions.txt', promptText('instructions'));
   if (action === 'download-source') { const s = sources.find(s => s.id === el.dataset.source); download(s.file, s.content); }
-  if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five fictional practice files.'); }
+  if (action === 'download-pack') { download('common-ground-approved-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
   if (action === 'sample') {
     if (state.draft.trim() && state.draft !== sampleDraft && !window.confirm('Replace the writing in this tab with the practice draft? Download your work first.')) return;
     state.draft = sampleDraft; state.checks = {};

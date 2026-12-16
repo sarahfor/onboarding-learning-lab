@@ -47,7 +47,7 @@ Draft for manager review | Fictional practice case
 [Four open questions with their question-bank categories.]
 
 ## Resources and first note
-[Approved files to review, submission deadline and reviewer.]
+[Up to two relevant links from Useful Resources, each with its original URL and why it helps. Omit unrelated links. Include the note deadline and reviewer.]
 
 ## Confirm with the manager
 [Open questions, missing access and unresolved conflicts.]
@@ -57,7 +57,7 @@ Draft for manager review | Fictional practice case
 
 add('Start Here.txt', `COMMON GROUND CONSULTING | ONBOARDING PRACTICE
 
-Your goal: test whether reusable onboarding instructions help a new consultant prepare independently. The Beacon IT Repair brief is the test. The businesses, records and dates in this folder are fictional. Do not add real client information.
+Your goal: test whether reusable onboarding instructions help a new consultant prepare independently. The Beacon IT Repair brief is the test. The case is fictional. Useful Resources contains real public links. Do not add real client information.
 
 1. Open the extracted "${projectName}" folder in Codex. Select the folder that contains AGENTS.md, not a subfolder. Start a new local chat there. Codex access is required; the ZIP contains instructions and practice files, not an app. No scripts, live connections or credentials are needed.
 
@@ -69,13 +69,13 @@ ${opener}
 
 ${draftPrompt('codex', 'intake')}
 
-4. Open the draft and compare it with the original files. Check the headcount, flag missing access and verify the note deadline and reviewer. What still needs a person to confirm?
+4. Open the draft and compare it with the original files. Check the headcount, missing access, note deadline and reviewer. For each client link, check the original URL and explain why it fits. What still needs a person to confirm?
 
 5. Replace the bracketed line with your own feedback. Send this in the same chat:
 
 ${revisionPrompt('codex', '')}
 
-6. Reopen the draft. Could the new hire prepare without another walkthrough? In Step 6 on the site, improve one instruction and download the instructions separately. Reuse the team files (02–05), including the approved resource index. For a different practice case, start with a clean folder and add only that client's CRM snapshot (01). The browser and local folder do not sync.
+6. Reopen the draft. Could the new hire prepare without another walkthrough? In Step 6 on the site, improve one instruction and download the instructions separately. Reuse the team files (02–05), including Useful Resources. For a different practice case, start with a clean folder and add only that client's CRM snapshot (01). The browser and local folder do not sync.
 
 Learning site: https://sarahfor.github.io/onboarding-learning-lab/?path=codex#draft`);
 

@@ -64,17 +64,29 @@ try {
     const record = page.locator('#source-dialog[open] .source-record');
     await record.waitFor();
     assert.deepEqual(await record.locator('h4').allTextContents(), source.sections.map(([heading]) => heading));
-    assert.deepEqual(await record.getByRole('listitem').allTextContents(), source.sections.flatMap(([, items]) => items));
+    const items = source.sections.flatMap(([, list]) => list);
+    assert.deepEqual(await record.getByRole('listitem').allTextContents(),
+      items.map(item => typeof item === 'string' ? item : `${item.name}: ${item.description}`));
+    if (source.id === 'index') {
+      const links = await record.getByRole('link').evaluateAll(nodes => nodes.map(a => a.href));
+      assert.equal(new Set(links).size, 10);
+      assert.deepEqual(links, items.filter(item => item.url).map(item => item.url));
+      for (const url of links) {
+        assert.match(url, /^https:\/\/(?:www\.(?:sba\.gov|irs\.gov|smartsheet\.com|census\.gov|bdc\.ca)|asq\.org)\//);
+        assert.ok(source.content.includes(url));
+      }
+    }
     assert.ok(await record.evaluate(el => el.scrollWidth <= el.clientWidth));
     await page.locator('#source-dialog').screenshot({ path: `test-results/source-${source.id}.png` });
     await page.keyboard.press('Escape');
   }
   await page.getByText('Check your answer', { exact: true }).click();
-  assert.match(await page.locator('.help[open]').innerText(), /Keep: approved resource index.*02, 03, 04, 05[\s\S]+Replace: the CRM snapshot \(01\)/);
+  assert.match(await page.locator('.help[open]').innerText(), /Keep: Useful Resources.*02, 03, 04, 05[\s\S]+Replace: the CRM snapshot \(01\)/);
   for (const file of sources.slice(1)) {
     assert.doesNotMatch(file.content, /Beacon|BIR-026|IC-02|C-07|30 November|8 staff|40 work orders/i);
   }
   assert.match(instructions, /only the assigned client's CRM snapshot for client facts/);
+  assert.match(instructions, /Useful Resources.*approved for client use.*up to two resources.*original URL.*explain.*If none fit/);
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(await modePicker.inputValue(), 'review');
@@ -142,7 +154,8 @@ try {
   const zip = unzipSync(await fs.readFile(await download.path()));
   assert.deepEqual(Object.keys(zip).sort(), orderedFiles);
   const index = new TextDecoder().decode(zip['02-resource-index.txt']);
-  assert.deepEqual(index.match(/[\w-]+\.txt/g), orderedFiles);
+  assert.equal(index.match(/https:\/\//g).length, 10);
+  assert.doesNotMatch(index, /\.txt|meeting access|Beacon/);
   for (const source of sources) assert.equal(new TextDecoder().decode(zip[source.file]).trim(), source.content.trim());
   for (const bytes of Object.values(zip)) assert.doesNotMatch(new TextDecoder().decode(bytes), /docs\.google\.com|sarahfor@|password\s*:/i);
 
@@ -175,6 +188,7 @@ try {
   await page.locator('[data-prompt="draft"]').click();
   const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(draftPrompt, /the intake checklist/);
+  assert.match(draftPrompt, /up to two links from Useful Resources/);
   assert.ok(draftPrompt.includes(briefPath));
   assert.equal(await page.locator('[data-prompt-preview="draft"]').textContent(), draftPrompt);
   await page.locator('a.step-link[href="#review"]').click();
@@ -193,6 +207,7 @@ try {
   const revision = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(revision.includes(briefPath));
   assert.match(revision, /Use 8 staff/);
+  assert.match(revision, /at most two relevant links/);
   assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), revision);
   await modePicker.selectOption('review');
   assert.match(await page.locator('#draft-text').inputValue(), /deliberate errors/);
@@ -273,6 +288,11 @@ try {
   await page.locator('.header-actions [data-action="resources"]').click();
   await checkOverflow();
   await page.screenshot({ path: 'test-results/mobile-source-dialog.png', fullPage: true });
+  await page.locator('#source-dialog nav [data-source="index"]').click();
+  const directory = page.locator('#source-dialog .source-record');
+  assert.equal(await directory.getByRole('link').count(), 10);
+  assert.ok(await directory.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.screenshot({ path: 'test-results/mobile-directory.png' });
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 320, height: 700 });
   for (const mode of ['chatgpt', 'chat', 'review', 'codex']) {
