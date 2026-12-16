@@ -51,8 +51,9 @@ function promptText(key) {
   }
 }
 function ruleField(label) {
-  return `<div class="manager-guidance"><label class="field-label" for="manager-rule">${label}</label>
-    <textarea id="manager-rule" rows="2" maxlength="240" placeholder="Example: Flag missing links.">${escape(state.rule)}</textarea></div>`;
+  return `<div class="manager-guidance">
+    ${label ? `<label class="field-label" for="manager-rule">${label}</label>` : ''}
+    <textarea id="manager-rule" ${label ? '' : 'aria-label="Manager guidance"'} rows="2" maxlength="240" placeholder="Example: Flag missing links.">${escape(state.rule)}</textarea></div>`;
 }
 function pathSwitch() {
   return `<label class="path-switch">${icon(paths[state.mode].icon)}
@@ -169,7 +170,7 @@ function reviewSources() {
 function setup() {
   const codex = state.mode === 'codex';
   const reviewOnly = state.mode === 'review';
-  const managerLine = ruleField('Write one instruction for every new hire. Leave out client details.');
+  const managerLine = ruleField();
   const fileSection = `<details class="help"><summary>Preview the five files</summary>${sourceList()}</details>`;
   if (reviewOnly) return `${managerLine}${fileSection}`;
   if (state.mode === 'chat') return `<p class="lead">The first prompt includes your instruction and all five files.</p>
@@ -185,7 +186,7 @@ function setup() {
       <p>Unzip and upload the four team files (02, 03, 04, 05) and Beacon’s CRM snapshot (01).</p>
       ${fileSection}
     </section>
-    <section class="section"><h2>3. Add your guidance</h2>
+    <section class="section">
       ${managerLine}${promptBlock('instructions', 'Save in Project settings → Instructions')}
     </section>`;
   return `${managerLine}
