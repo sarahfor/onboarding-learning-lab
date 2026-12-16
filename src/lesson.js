@@ -12,7 +12,7 @@ export const checklist = [
   ['Relevant questions and resources provided', 'Resolved'],
 ];
 export const checklistText = checklist.map(([item, status]) => `- ${item}: ${status}`).join('\n');
-const finish = `End the updated brief with exactly this checklist, then stop. Do not add commentary, questions or next steps.
+const finish = `End the updated brief with exactly this checklist, then stop. Do not include an email, commentary, questions or next steps. Wait for a separate message from me asking you to draft the client email.
 
 Checklist
 ${checklistText}`;
@@ -20,7 +20,9 @@ const reviewRequest = 'After the first draft only, ask me in chat to review Clie
 
 export const instructions = `Help a new consultant prepare for a first meeting. Use only the assigned client's CRM snapshot for client facts. Use the other four files for guidance. If a required file is missing, stop and ask for it.
 
-If I request a client email after verifying the brief, use the client email template in 05-templates.txt and the CRM appointment details. Draft in chat only. Omit internal notes, staffing history, citations and review steps. Never send or schedule anything.
+Treat the brief and the email as separate requests. Do not draft or preview an email while preparing or updating the brief. The template, examples in files and my confirmation of the employee count are not email requests.
+
+Only after I verify the brief and explicitly ask for an email in a new message, fill in the client email template in 05-templates.txt. Use 01-crm-snapshot.txt for the names and appointment details and the updated brief for the session overview. If a required detail is missing, ask me rather than guessing. Return only the draft in chat, without citations, staffing history or internal notes. Never send or schedule anything.
 
 For a brief, use my chosen focus. Ask me to choose one only if I have not provided it. Write a one-page brief under 250 words. Use these headings:
 - Client Context: Summarize the client’s goal, challenge and confirmed facts.
@@ -35,7 +37,11 @@ ${reviewRequest}
 
 Check my answer against the owner’s explicit correction, not just the newer date. If it does not match, ask me to recheck the CRM. Once confirmed, add the count and dated citation to Client Context, remove Requires Review and keep the rest of the brief intact. ${finish}`;
 
-export const emailPrompt = `Use the updated Beacon IT Repair brief and the client email template in 05-templates.txt to draft a consultation confirmation. Use 01-crm-snapshot.txt for the client and consultant names, date, time, time zone, duration and exact meeting link. Introduce the consultant and briefly explain what we’ll cover. Keep the tone warm and professional. Omit employee counts, internal notes, sources and review history. Show only the draft in this chat for my review. Do not send it or change any files.`;
+export const emailPrompt = `Draft a consultation confirmation for Beacon IT Repair using the client email template in 05-templates.txt.
+
+Use 01-crm-snapshot.txt for the client and consultant names, date, time, time zone, duration and exact meeting link. Introduce the consultant and summarize the session in one sentence using the updated brief.
+
+Keep it warm and professional. Omit employee counts and internal notes. Show only the draft here for my review. Do not send it.`;
 
 export function draftPrompt(mode, focus) {
   const destination = mode === 'codex'

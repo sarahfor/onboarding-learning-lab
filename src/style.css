@@ -193,8 +193,9 @@ dialog::backdrop { background: #16263a75; }
 .review-main .claim-feedback { margin: 0 0 16px; }
 .update-brief .prompt-block { margin-top: 13px; }
 .button:disabled, .button:disabled:hover { color: #566984; background: #edf1f8; border-color: var(--line); cursor: not-allowed; }
-.email-template { border-top: 1px solid var(--line); margin-bottom: 20px; }
-.email-template summary { color: var(--blue); }
+.email-sample { margin-bottom: 20px; }
+.email-sample summary { color: var(--blue); }
+.review-main [data-prompt-preview="email"] { max-width: 80ch; font-size: 15px; line-height: 1.55; }
 .email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
 .email-close {
   display: flex;

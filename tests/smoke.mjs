@@ -72,6 +72,8 @@ const checkConfirmation = async (mode) => {
   assert.match(prompt, /Remove the entire "Requires Review" section/);
   assert.doesNotMatch(prompt, statusFields);
   assert.match(prompt, /Keep the rest of the brief unchanged/);
+  assert.match(prompt, /Wait for a separate message from me asking you to draft the client email/);
+  assert.ok(!prompt.includes(emailPrompt));
   assert.ok(prompt.endsWith(endText));
   assert.equal(prompt.includes(briefPath), mode === 'codex');
   assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), prompt);
@@ -84,23 +86,25 @@ const checkEmail = async (mode) => {
   await page.locator('.lesson-end [href="#email"]').click();
   await page.locator('.step-link[href="#email"].active').waitFor();
   assert.ok((await page.locator('.lesson-heading .eyebrow').innerText()).includes('05'));
-  await page.locator('.email-template summary').click();
-  assert.equal(await page.locator('.email-template pre').innerText(), emailTemplate);
-  await page.locator('.email-template summary').click();
+  assert.equal(await page.locator('[data-prompt-preview="email"]:visible').innerText(), emailPrompt);
+  assert.equal(await page.locator('.email-copy:visible').count(), 0);
+  assert.equal(await page.locator('[data-prompt]').count(), 1);
   await checkCrmButton();
   if (mode === 'chatgpt' || mode === 'review') {
     await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
   }
+  await page.locator('[data-prompt="email"]').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailPrompt);
+  assert.equal(await page.locator('.email-copy:visible').count(), 0);
+  assert.match(emailPrompt, /05-templates.txt[\s\S]*01-crm-snapshot.txt[\s\S]*updated brief[\s\S]*Do not send/);
   if (mode === 'review') {
+    await page.locator('.email-sample summary').click();
     const body = await page.locator('.email-copy').innerText();
     for (const value of Object.values(session)) assert.ok(body.includes(value));
     assert.match(body, /repair ticket[\s\S]*intake checklist/);
     assert.doesNotMatch(body, /\[|\]|employee|internal|Requires Review|\.txt|undefined/);
-    assert.equal(await page.locator('[data-prompt]').count(), 0);
   } else {
-    await page.locator('[data-prompt="email"]').click();
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailPrompt);
-    assert.match(emailPrompt, /05-templates.txt.*01-crm-snapshot.txt.*Do not send/);
+    assert.equal(await page.locator('.email-copy').count(), 0);
   }
   assert.equal(await page.locator('[href^="mailto:"], [href*="meet.example.com"]').count(), 0);
   assert.equal(await page.locator('.review-main > :last-child').innerText(), 'Review the email');
@@ -196,6 +200,8 @@ try {
   assert.match(instructions, /Requires Review.*until I verify the correction/);
   assert.doesNotMatch(instructions, /November|8 employees|Beacon/);
   assert.match(instructions, /client email template in 05-templates.txt/);
+  assert.match(instructions, /Do not draft or preview an email while preparing or updating the brief/);
+  assert.ok(!instructions.includes(emailPrompt));
   checkReview(instructions);
   assert.match(instructions, /Useful Resources.*up to two resources.*original URL.*explain.*If none fit/);
   assert.ok(instructions.endsWith(endText));
@@ -220,7 +226,8 @@ try {
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('video, [href="#demo"], [data-action="watch"], .demo-preview').count(), 0);
     assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
-    assert.equal(await page.locator('[data-prompt-preview]:visible').count(), 0);
+    assert.equal(await page.locator('[data-prompt-preview]:visible').count(), route === 'email' ? 1 : 0);
+    if (route === 'email') assert.equal(await page.locator('[data-prompt-preview="email"]').innerText(), emailPrompt);
     await page.screenshot({ path: `test-results/desktop-${route}.png`, fullPage: true });
   }
   await page.goto(`${base}#demo`);

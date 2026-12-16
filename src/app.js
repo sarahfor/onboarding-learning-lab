@@ -85,9 +85,10 @@ function promptBlock(key, title) {
   const bundled = key === 'draft' && state.mode === 'chat';
   const copyLabel = key === 'instructions' ? 'Copy instructions' : bundled ? 'Copy prompt + sources' : 'Copy prompt';
   const previewLabel = key === 'instructions' ? 'View instructions' : bundled ? 'View prompt and files' : 'View prompt';
+  const preview = `<pre data-prompt-preview="${key}">${escape(promptText(key))}</pre>`;
   return `<section class="prompt-block" aria-label="${title}">
     <div class="prompt-heading"><span>${icon('clipboard-check')}${title}</span>${button('copy-prompt', copyLabel, 'copy', 'small', `data-prompt="${key}"`)}</div>
-    <details><summary>${previewLabel}</summary><pre data-prompt-preview="${key}">${escape(promptText(key))}</pre></details>
+    ${key === 'email' ? preview : `<details><summary>${previewLabel}</summary>${preview}</details>`}
   </section>`;
 }
 function save() {
@@ -264,10 +265,9 @@ function sampleEmail() {
 function clientEmail() {
   const practice = state.mode === 'review';
   return `<section class="review-main">
-      <p class="review-intro">${practice ? 'Compare the sample email with the updated brief and the CRM.' : `Use the updated brief in the same ${chatName()} chat. Draft only. Do not send.`}</p>
-      <details class="help email-template"><summary>05 · Templates: Client email</summary><pre>${escape(emailTemplate)}</pre></details>
-      ${!state.briefUpdated ? '<p class="notice"><a href="#review">Check and update the brief</a> before drafting the email.</p>' :
-        practice ? `<pre class="email-copy">${escape(sampleEmail())}</pre>` : promptBlock('email', 'Draft the consultation email')}
+      <p class="review-intro">${practice ? 'Read the prompt, then compare the sample draft with the updated brief and CRM.' : `After updating the brief, paste this prompt into the same ${chatName()} chat.`}</p>
+      ${promptBlock('email', 'Client email prompt')}
+      ${practice ? `<details class="help email-sample"><summary>View sample draft</summary><pre class="email-copy">${escape(sampleEmail())}</pre></details>` : ''}
       <p class="email-close">${icon('flag')}Review the email</p>
     </section>`;
 }
