@@ -195,6 +195,21 @@ dialog::backdrop { background: #16263a75; }
 .button:disabled, .button:disabled:hover { color: #566984; background: #edf1f8; border-color: var(--line); cursor: not-allowed; }
 .email-sample { margin-bottom: 20px; }
 .email-sample summary { color: var(--blue); }
+.template-block { --copy-width: 155px; position: relative; margin: 16px 0; }
+.template-block summary, .source-record .template-block h4 {
+  margin: 0; padding: 9px calc(var(--copy-width) + 8px) 9px 0; min-height: 44px;
+  color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.5;
+}
+.template-block summary { cursor: pointer; }
+.template-block summary::marker { color: var(--blue); }
+.template-block .button { position: absolute; right: 0; top: 2px; width: var(--copy-width); white-space: nowrap; }
+.template-block pre { margin-block: 10px; }
+@media (max-width: 560px) {
+  .template-block { --copy-width: 134px; }
+  .template-block .button { font-size: 12px; padding: 8px; gap: 6px; min-height: 40px; }
+  .template-block .button svg { width: 15px; height: 15px; }
+}
+@media print { .template-block .button { display: none; } }
 .review-main [data-prompt-preview="email"] { max-width: 80ch; font-size: 15px; line-height: 1.55; }
 .email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
 .email-close {

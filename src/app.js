@@ -91,6 +91,14 @@ function promptBlock(key, title) {
     ${key === 'email' ? preview : `<details><summary>${previewLabel}</summary>${preview}</details>`}
   </section>`;
 }
+function templateBlock(expanded = false) {
+  const text = `<pre>${escape(emailTemplate)}</pre>`;
+  return `<div class="template-block">
+    ${expanded ? `<h4>Client email template</h4>${text}` :
+      `<details><summary>Client email template</summary>${text}</details>`}
+    ${button('copy-template', '<span>Copy template</span>', 'copy', 'small', 'aria-live="polite"')}
+  </div>`;
+}
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify({ completed: state.completed })); } catch { /* The lesson also works without persistence. */ }
 }
@@ -105,11 +113,32 @@ function download(name, content, type = 'text/plain;charset=utf-8') {
   const a = document.createElement('a'); a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-async function copy(text, key) {
-  try { await navigator.clipboard.writeText(text); toast(key === 'instructions' ? 'Instructions copied.' : `Copied. Paste into ${chatName()}.`); }
+async function copy(text, key, trigger) {
+  try { await navigator.clipboard.writeText(text); }
   catch {
-    const area = document.createElement('textarea'); area.value = text; area.className = 'clipboard-fallback'; document.body.append(area); area.select();
-    const ok = document.execCommand('copy'); area.remove(); toast(ok ? 'Copied to clipboard.' : 'Copy was blocked. Select the prompt text and copy it manually.');
+    const area = document.createElement('textarea');
+    area.value = text; area.className = 'clipboard-fallback';
+    (trigger.closest('dialog') || document.body).append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    trigger.focus({ preventScroll: true });
+    if (!ok) {
+      const block = trigger.closest('.template-block, .prompt-block');
+      const details = block.querySelector('details');
+      if (details) details.open = true;
+      window.getSelection().selectAllChildren(block.querySelector('pre'));
+      toast('Copy was blocked. Copy the selected text manually.');
+      return;
+    }
+  }
+  if (key === 'template') {
+    const label = trigger.querySelector('span');
+    label.textContent = 'Copied';
+    clearTimeout(trigger.restoreLabel);
+    trigger.restoreLabel = setTimeout(() => { label.textContent = 'Copy template'; }, 2000);
+  } else {
+    toast(key === 'instructions' ? 'Instructions copied.' : `Copied. Paste into ${chatName()}.`);
   }
 }
 function briefing() {
@@ -267,6 +296,7 @@ function clientEmail() {
   return `<section class="review-main">
       <p class="review-intro">${practice ? 'Read the prompt, then compare the sample draft with the updated brief and CRM.' : `After updating the brief, paste this prompt into the same ${chatName()} chat.`}</p>
       ${promptBlock('email', 'Client email prompt')}
+      ${templateBlock()}
       ${practice ? `<details class="help email-sample"><summary>View sample draft</summary><pre class="email-copy">${escape(sampleEmail())}</pre></details>` : ''}
       <p class="email-close">${icon('flag')}Review the email</p>
     </section>`;
@@ -321,7 +351,7 @@ function sourceView(source) {
     ${source.introduction ? `<p class="source-intro">${escape(source.introduction)}</p>` : ''}
     ${source.sections.map(([heading, items]) => `<h4>${escape(heading)}</h4>
       <ul>${items.map(item => `<li>${sourceItem(item)}</li>`).join('')}</ul>`).join('')}
-    ${source.emailTemplate ? `<h4>Client email template</h4><pre>${escape(source.emailTemplate)}</pre>` : ''}
+    ${source.emailTemplate ? templateBlock(true) : ''}
   </article>`;
 }
 
@@ -350,7 +380,8 @@ document.addEventListener('click', event => {
     document.querySelector('[data-focus][aria-pressed="true"]').focus({ preventScroll: true });
   }
   if (action === 'load-file') document.querySelector('#brief-file').click();
-  if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt);
+  if (action === 'copy-prompt') copy(promptText(el.dataset.prompt), el.dataset.prompt, el);
+  if (action === 'copy-template') copy(emailTemplate, 'template', el);
   if (action === 'download-source') { const s = sources.find(s => s.id === el.dataset.source); download(s.file, s.content); }
   if (action === 'download-pack') { download('common-ground-practice-sources.zip', zipSync(Object.fromEntries(sources.map(s => [s.file, strToU8(s.content)]))), 'application/zip'); toast('Source pack downloaded: five practice files.'); }
   if (action === 'finish' && state.headcount === '8' && state.sectionChecks.size === briefSections.length) {

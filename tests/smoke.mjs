@@ -82,6 +82,16 @@ const checkConfirmation = async (mode) => {
   await checkBrief();
   return prompt;
 };
+const checkTemplateCopy = async container => {
+  const copy = container.getByRole('button', { name: 'Copy template', exact: true });
+  assert.ok(await copy.evaluate(el => el.scrollWidth <= el.clientWidth && el.offsetHeight <= 44));
+  await copy.click();
+  await container.getByRole('button', { name: 'Copied', exact: true }).waitFor();
+  const pasted = await page.evaluate(() => navigator.clipboard.readText());
+  assert.equal(pasted.replaceAll('\r\n', '\n'), emailTemplate);
+  assert.equal(pasted.match(/\[Consultant name\]/g).length, 2);
+  assert.doesNotMatch(pasted, /Beacon IT Repair|Jordan Ellis|Alex Morgan/);
+};
 const checkEmail = async (mode) => {
   await page.locator('.lesson-end [href="#email"]').click();
   await page.locator('.step-link[href="#email"].active').waitFor();
@@ -93,6 +103,13 @@ const checkEmail = async (mode) => {
   if (mode === 'chatgpt' || mode === 'review') {
     await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
   }
+  await checkTemplateCopy(page.locator('main'));
+  const template = page.locator('main .template-block');
+  assert.equal(await template.locator('pre').isVisible(), false);
+  await template.locator('summary').click();
+  assert.equal(await template.locator('pre').innerText(), emailTemplate);
+  await checkOverflow();
+  await template.locator('summary').click();
   await page.locator('[data-prompt="email"]').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailPrompt);
   assert.equal(await page.locator('.email-copy:visible').count(), 0);
@@ -173,6 +190,7 @@ try {
       headings.push('Client email template');
       assert.equal(await record.locator('pre').innerText(), emailTemplate);
       assert.ok(source.content.includes(emailTemplate));
+      await checkTemplateCopy(record);
     }
     assert.deepEqual(await record.locator('h4').allTextContents(), headings);
     const items = source.sections.flatMap(([, list]) => list);
