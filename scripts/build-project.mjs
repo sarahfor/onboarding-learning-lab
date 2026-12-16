@@ -64,9 +64,9 @@ Your goal: test whether reusable onboarding instructions help a new consultant p
 
 1. Open the extracted "${projectName}" folder in Codex. Select the folder that contains AGENTS.md, not a subfolder. Start a new local chat there. Codex access is required; the ZIP contains instructions and practice files, not an app. No scripts, live connections or credentials are needed.
 
-2. Choose your focus. Adapt the first sentence below if you prefer the intake checklist. Send this prompt:
+2. Send this prompt. When Codex asks, choose Intake Process or Missing Ticket Information.
 
-${draftPrompt('codex', 'intake')}
+${draftPrompt('codex')}
 
 3. Check the client goal, four suggested questions, useful links and first-note deadline. Compare both staffing entries under "Requires Review" with the CRM. Which entry explicitly corrects the other? Check that no count appears as fact yet.
 

@@ -272,7 +272,7 @@ try {
   const read = file => new TextDecoder().decode(files[`${projectName}/${file}`]);
   assert.equal(Object.keys(files).length, 8);
   assert.ok(read('AGENTS.md').includes(instructions));
-  assert.ok(read('Start Here.txt').includes(makeDraft('codex','intake')));
+  assert.ok(read('Start Here.txt').includes(makeDraft('codex')));
   assert.ok(read('Start Here.txt').includes(emailPrompt));
   assert.match(read(briefPath), /## Requires Review/);
   assert.doesNotMatch(read('Start Here.txt'), /Step 6/i);
@@ -313,8 +313,24 @@ try {
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), false);
 
   assert.equal(await page.locator('[data-prompt="opener"]').count(), 0);
+  const choices = page.locator('[data-focus]');
+  assert.deepEqual(await choices.allTextContents(), ['Intake Process', 'Missing Ticket Information']);
+  assert.equal(await page.locator('[data-focus][aria-pressed="true"]').count(), 0);
   await page.locator('[data-prompt="draft"]').click();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /project chat/);
+  const askFirst = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(askFirst, /project chat/);
+  for (const text of [instructions, askFirst]) {
+    assert.match(text, /Intake Process or Missing Ticket Information\. Do not suggest other priorities\. Wait for my choice before drafting\./);
+    assert.match(text, /Tailor the suggested questions and useful resources to my choice/);
+  }
+  for (const label of ['Intake Process', 'Missing Ticket Information']) {
+    await page.getByRole('button', {name: label, exact: true}).click();
+    await page.locator('[data-prompt="draft"]').click();
+    const selected = await page.evaluate(() => navigator.clipboard.readText());
+    assert.ok(selected.startsWith(`My priority is ${label}.`));
+    assert.doesNotMatch(selected, /Ask me to choose/);
+    assert.equal(await page.locator('[data-focus][aria-pressed="true"]').textContent(), label);
+  }
   await page.locator('a.step-link[href="#review"]').click();
   await checkConfirmation('chatgpt');
   await page.screenshot({ path: 'test-results/confirmed.png', fullPage: true });
@@ -323,7 +339,7 @@ try {
   await page.locator('[data-mode="chat"]').click();
   await page.locator('[data-prompt="draft"]').click();
   const starter = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(starter.startsWith(instructions) && starter.endsWith(makeDraft('chat','intake')));
+  assert.ok(starter.startsWith(instructions) && starter.endsWith(makeDraft('chat')));
   for (const source of sources) assert.ok(starter.includes(source.content.trim()));
   const plainChat = starter;
   assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
@@ -333,11 +349,11 @@ try {
   await checkConfirmation('chat');
   await checkEmail('chat');
   await page.goto(`${base}?path=codex#draft`);
-  await page.locator('[data-focus="checklist"]').click();
+  await page.locator('[data-focus="missing"]').click();
   await page.locator('[data-prompt="draft"]').click();
   const draftPrompt = await page.evaluate(() => navigator.clipboard.readText());
   checkReview(draftPrompt);
-  assert.match(draftPrompt, /the intake checklist/);
+  assert.match(draftPrompt, /^My priority is Missing Ticket Information\./);
   assert.match(draftPrompt, /up to two relevant links from Useful Resources/);
   assert.ok(draftPrompt.includes(briefPath));
   assert.equal(await page.locator('[data-prompt-preview="draft"]').textContent(), draftPrompt);

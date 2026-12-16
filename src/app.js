@@ -20,7 +20,7 @@ const validPath = value => ['chatgpt', 'chat', 'review', 'codex'].includes(value
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* Private browsing may block storage. */ }
 const freshWork = () => ({
-  focus: 'intake', draft: '', headcount: '', briefUpdated: false,
+  focus: null, draft: '', headcount: '', briefUpdated: false,
   sectionChecks: new Set(),
 });
 const state = {
@@ -174,7 +174,7 @@ function draftTask() {
   return `<section class="draft-task">
     <h2>Draft Beacon’s brief</h2>
     <div class="focus-options" role="group" aria-label="Meeting focus">${Object.entries(focuses).map(([key,label])=>`<button data-action="focus" data-focus="${key}" aria-pressed="${state.focus === key}">${label}</button>`).join('')}</div>
-    ${promptBlock('draft', `Choose a focus above, then paste in ${chatName()}`)}
+    ${promptBlock('draft', state.focus ? `Paste in ${chatName()}` : `Choose here or let ${chatName()} ask`)}
   </section>`;
 }
 function setup() {

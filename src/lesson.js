@@ -2,9 +2,11 @@ export const projectName = 'Common Ground Consulting';
 export const briefPath = 'Working Documents/First-Session Brief.md';
 export const projectFile = 'common-ground-codex.zip';
 export const focuses = {
-  intake: 'Missing ticket details',
-  checklist: 'Intake checklist',
+  intake: 'Intake Process',
+  missing: 'Missing Ticket Information',
 };
+const chooseFocus = `Ask me to choose one of two priorities: ${focuses.intake} or ${focuses.missing}. Do not suggest other priorities. Wait for my choice before drafting.`;
+const tailorBrief = 'Tailor the suggested questions and useful resources to my choice.';
 
 export const checklist = [
   ['Employee count verified', 'Resolved'],
@@ -24,7 +26,11 @@ Treat the brief and the email as separate requests. Do not draft or preview an e
 
 Only after I verify the brief and explicitly ask for an email in a new message, fill in the client email template in 05-templates.txt. Use 01-crm-snapshot.txt for the names and appointment details and the updated brief for the session overview. If a required detail is missing, ask me rather than guessing. Return only the draft in chat, without citations, staffing history or internal notes. Never send or schedule anything.
 
-For a brief, use my chosen focus. Ask me to choose one only if I have not provided it. Write a one-page brief under 250 words. Use these headings:
+If I have already selected ${focuses.intake} or ${focuses.missing}, use that priority without asking again. Otherwise: ${chooseFocus}
+
+${tailorBrief} For ${focuses.intake}, follow a request from first contact to technician assignment. For ${focuses.missing}, investigate which details are missing and how that affects technicians.
+
+Write a one-page brief under 250 words. Use these headings:
 - Client Context: Summarize the client’s goal, challenge and confirmed facts.
 - Suggested Questions: Adapt four questions from the Session Question Bank. Keep their category labels.
 - Useful Resources: Choose up to two resources from the team’s list that address a stated need. Give the original URL and explain why each fits. If none fit, omit the links. Do not recommend financial products or give individualized tax advice.
@@ -46,10 +52,13 @@ Keep it warm and professional. Omit employee counts and internal notes. Show onl
 export const emailInstruction = `For future consultations, automatically draft a client confirmation email using the email template in 05-templates.txt and the assigned client’s CRM record. Flag missing information rather than inventing it. Present the email for my review. Never send it automatically.`;
 
 export function draftPrompt(mode, focus) {
+  const priority = focuses[focus] ? `My priority is ${focuses[focus]}.` : chooseFocus;
   const destination = mode === 'codex'
     ? `Use the blank template in "${briefPath}". Save the draft there and show it in this chat. Leave the source files unchanged.`
     : mode === 'chat' ? 'Show the draft here in this chat.' : 'Show the draft here in our project chat.';
-  return `Focus on ${focus === 'checklist' ? 'the intake checklist' : focuses[focus].toLowerCase()}. Use the five practice files to draft Beacon IT Repair's first-session brief under 250 words. Keep both dated employee counts only under "Requires Review" until I confirm the correction. Cite the CRM filename. Include up to two relevant links from Useful Resources with their original URLs and why they fit. Use bullets. ${reviewRequest}
+  return `${priority} ${tailorBrief}
+
+Use the five practice files to draft Beacon IT Repair's first-session brief under 250 words. Keep both dated employee counts only under "Requires Review" until I confirm the correction. Cite the CRM filename. Include up to two relevant links from Useful Resources with their original URLs and why they fit. Use bullets. ${reviewRequest}
 
 ${destination}`;
 }
