@@ -54,7 +54,7 @@ progress::-webkit-progress-bar { background: #e7edf6; }
 progress::-webkit-progress-value { background: var(--blue); }
 progress::-moz-progress-bar { background: var(--blue); }
 main { padding: 32px 56px 0; width: 100%; max-width: 1120px; margin: 0 auto; min-width: 0; }
-.lesson-heading .eyebrow { margin-bottom: 12px; }
+.lesson-heading .eyebrow { font-size: 12px; margin-bottom: 12px; }
 .lesson-heading .eyebrow span { font-weight: 400; color: var(--muted); margin-left: 7px; }
 .lead { color: #5d697a; font-size: 17px; line-height: 1.65; max-width: 780px; margin-bottom: 34px; }
 .section { padding-top: 30px; margin-top: 30px; border-top: 1px solid var(--line); }
@@ -73,14 +73,7 @@ main { padding: 32px 56px 0; width: 100%; max-width: 1120px; margin: 0 auto; min
 .callout h2 { font-size: 18px; }
 .callout p { margin: 0; font-size: 15px; color: #354c70; }
 .callout .actions + .fine { margin-top: 14px; }
-.step-bar, .start-band, .import-row { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
-.step-bar { flex-wrap: wrap; margin-bottom: 22px; }
-.step-bar .eyebrow { margin: 0; font-size: 12px; }
-.path-switch { position: relative; display: inline-flex; align-items: center; color: var(--blue); }
-.path-switch select { appearance: none; font: inherit; font-weight: 500; font-size: 14px; color: var(--ink); background: white; border: 1px solid #cfd9e9; border-radius: 6px; padding: 8px 35px 8px 36px; min-height: 40px; cursor: pointer; }
-.path-switch select:hover { border-color: #9db8fb; background: var(--wash); }
-.path-switch svg { position: absolute; left: 12px; pointer-events: none; width: 16px; height: 16px; }
-.path-switch svg:last-child { left: auto; right: 11px; color: var(--muted); }
+.start-band, .import-row { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
 .focus-options { display: inline-flex; align-items: stretch; background: var(--wash); padding: 4px; gap: 2px; border-radius: 8px; border: 1px solid var(--line); }
 .focus-options button { padding: 8px 14px; min-height: 36px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 500; line-height: 1.3; color: #44546a; background: transparent; border-radius: 5px; }
 .focus-options button:hover { color: #133eaf; background: #e6edff; }
@@ -206,14 +199,11 @@ dialog::backdrop { background: #16263a75; }
 }
 @media screen and (max-width: 850px) { .page-footer { display: flex; border-top: 1px solid var(--line); padding: 22px 0 28px; } }
 @media (max-width: 740px) {
-  .step-bar { gap: 13px; margin-bottom: 17px; }
   .setup-layout { grid-template-columns: 1fr; }
   .import-row { flex-direction: column; align-items: flex-start; gap: 10px; }
   .step-footer > .actions { flex-wrap: wrap; }
 }
 @media (max-width: 560px) {
-  .step-bar { align-items: stretch; flex-direction: column-reverse; }
-  .path-switch select { width: 100%; }
   .focus-options button { font-size: 13px; min-height: 40px; padding: 5px 6px; }
   .focus-options { display: grid; grid-template-columns: 1fr 1fr; }
   .start-band { padding: 19px; margin-top: 24px; }
@@ -236,4 +226,4 @@ dialog::backdrop { background: #16263a75; }
   main { padding-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
-@media print { .path-switch, .import-row, .focus-options button[aria-pressed=false], .start-band a, .app-header, .sidebar, .step-footer, .actions, .prompt-heading button, .icon-button, .skip-link, #toast, dialog { display: none !important; } .app-layout { display: block; } main { padding: 0; max-width: none; } body { font-size: 11pt; } h1 { font-size: 23pt; } .section, .prompt-block, .claim { break-inside: avoid; } .prompt-block pre { font-size: 10pt; } }
+@media print { .import-row, .focus-options button[aria-pressed=false], .start-band a, .app-header, .sidebar, .step-footer, .actions, .prompt-heading button, .icon-button, .skip-link, #toast, dialog { display: none !important; } .app-layout { display: block; } main { padding: 0; max-width: none; } body { font-size: 11pt; } h1 { font-size: 23pt; } .section, .prompt-block, .claim { break-inside: avoid; } .prompt-block pre { font-size: 10pt; } }

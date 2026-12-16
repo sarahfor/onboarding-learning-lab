@@ -1,18 +1,12 @@
-import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown } from 'lucide';
+import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp } from 'lucide';
 import { briefPath, draftPrompt, focuses, instructions, opener, projectFile, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources } from './sources.js';
 import './style.css';
 
-const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, Search, ClipboardCheck, BookOpen, MessagesSquare, Folder, FileUp, ChevronDown };
+const icons = { ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp };
 const base = import.meta.env.BASE_URL;
 const storageKey = 'common-ground-learning-v1';
-const paths = {
-  chatgpt: { label: 'ChatGPT project', icon: 'folder-open' },
-  chat: { label: 'Single ChatGPT chat', icon: 'messages-square' },
-  review: { label: 'No account needed', icon: 'search' },
-  codex: { label: 'Codex (optional)', icon: 'folder' },
-};
 const defaultMode = 'chatgpt';
 const steps = [
   { id: 'briefing', label: 'Meet the team', time: '2 min', title: 'Build a reusable onboarding resource' },
@@ -22,7 +16,7 @@ const steps = [
   { id: 'review', label: 'Check and revise', time: '6 min', title: 'Check the first-session brief' },
 ];
 const pathParam = new URLSearchParams(location.search).get('path');
-const validPath = value => typeof value === 'string' && Object.hasOwn(paths, value);
+const validPath = value => ['chatgpt', 'chat', 'review', 'codex'].includes(value);
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch { /* Private browsing may block storage. */ }
 const state = {
@@ -46,12 +40,6 @@ function promptText(key) {
     case 'draft': return draftPrompt(state.mode, state.focus);
     case 'revise': return revisionPrompt(state.mode, state.reviewNotes);
   }
-}
-function pathSwitch() {
-  return `<label class="path-switch">${icon(paths[state.mode].icon)}
-    <select id="practice-path" aria-label="Practice path">${Object.entries(paths).map(([key, path]) =>
-      `<option value="${key}" ${state.mode === key ? 'selected' : ''}>${path.label}</option>`
-    ).join('')}</select>${icon('chevron-down')}</label>`;
 }
 const switchTo = (mode, label, route = '') => `<button type="button" class="text-link" data-action="mode" data-mode="${mode}" data-route="${route}">${label}</button>`;
 const chatName = () => state.mode === 'codex' ? 'Codex' : 'ChatGPT';
@@ -253,9 +241,8 @@ function changePath(mode, route) {
   const url = new URL(location.href);
   url.searchParams.set('path', mode);
   if (route) url.hash = route;
-  history.replaceState(null, '', url);
-  render(Boolean(route));
-  if (!route) document.querySelector('#practice-path').focus({ preventScroll: true });
+  history.pushState(null, '', url);
+  render(true);
 }
 if (state.mode === 'review') state.draft = sampleDraft;
 function render(focus = false) {
@@ -265,7 +252,7 @@ function render(focus = false) {
   document.title = `${label(step)} | Common Ground learning lab`;
   document.querySelector('#app').innerHTML = `<header class="app-header"><a class="brand" href="#briefing"><span class="brand-mark">${icon('book-open')}</span><span>Common Ground<small>Onboarding learning lab</small></span></a><div class="header-actions"><span class="duration">15-minute lesson</span><button class="icon-button" title="Print this step" aria-label="Print this step" data-action="print">${icon('printer')}</button>${button('resources', 'Source pack', 'folder-open')}</div></header>
     <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${state.completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${state.completed.length} of ${steps.length} steps reviewed</span><progress value="${state.completed.length}" max="${steps.length}" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
-    <main id="main" tabindex="-1"><div class="lesson-heading"><div class="step-bar"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p>${pathSwitch()}</div><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}${index < steps.length - 1 ? `<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a>` : `<a class="button secondary" href="#briefing">Back to the start ${icon('arrow-right')}</a>`}</div></div><footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button></footer></main></div>`;
+    <main id="main" tabindex="-1"><div class="lesson-heading"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}${index < steps.length - 1 ? `<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a>` : `<a class="button secondary" href="#briefing">Back to the start ${icon('arrow-right')}</a>`}</div></div><footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button></footer></main></div>`;
   paintIcons(); updateCount();
   if (focus) { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); }
 }
@@ -338,7 +325,6 @@ document.addEventListener('input', event => {
   }
 });
 document.addEventListener('change', async event => {
-  if (event.target.id === 'practice-path') changePath(event.target.value);
   if (event.target.id === 'brief-file') {
     const file = event.target.files[0];
     if (!file) return;
@@ -385,7 +371,8 @@ document.querySelector('#confirm-reset').addEventListener('click', () => {
   history.replaceState(null, '', location.pathname);
   Object.assign(state, { completed: [], mode: defaultMode, focus: 'intake', draft: '', reviewNotes: '', checks: {}, answers: {}, submitted: false }); save(); document.querySelector('#reset-dialog').close(); render(true); toast('Practice reset.');
 });
-window.addEventListener('hashchange', () => {
+// Back and Forward can change the practice path without changing the fragment.
+window.addEventListener('popstate', () => {
   const path = new URLSearchParams(location.search).get('path');
   selectMode(validPath(path) ? path : defaultMode);
   render(true);
