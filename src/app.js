@@ -1,5 +1,5 @@
 import { createIcons, ArrowRight, ArrowLeft, ArrowUpRight, Check, Copy, Download, FileText, Flag, FolderOpen, ExternalLink, X, RotateCcw, Printer, ClipboardCheck, BookOpen, Folder, FileUp } from 'lucide';
-import { checklist, checklistText, draftPrompt, emailPrompt, focuses, instructions, projectFile, projectName, revisionPrompt } from './lesson.js';
+import { checklist, checklistText, draftPrompt, emailInstruction, emailPrompt, focuses, instructions, projectFile, projectName, revisionPrompt } from './lesson.js';
 import { zipSync, strToU8 } from 'fflate';
 import { sources, session, emailTemplate } from './sources.js';
 import './style.css';
@@ -42,6 +42,7 @@ function promptText(key) {
     }
     case 'revise': return revisionPrompt(state.mode);
     case 'email': return emailPrompt;
+    case 'email-instruction': return emailInstruction;
   }
 }
 const switchTo = (mode, label, route = '') => `<button type="button" class="text-link" data-action="mode" data-mode="${mode}" data-route="${route}">${label}</button>`;
@@ -81,14 +82,14 @@ ${sections.join('\n\n')}
 
 Sources: 01-crm-snapshot.txt (1 Dec); 02-resource-index.txt (2 Dec); 03-session-question-bank.txt (v3.0); 04-onboarding-sop.txt (v2.0); 05-templates.txt (v2.1).`;
 }
-function promptBlock(key, title) {
+function promptBlock(key, title, { expanded = false, label } = {}) {
   const bundled = key === 'draft' && state.mode === 'chat';
-  const copyLabel = key === 'instructions' ? 'Copy instructions' : bundled ? 'Copy prompt + sources' : 'Copy prompt';
+  const copyLabel = label ?? (key === 'instructions' ? 'Copy instructions' : bundled ? 'Copy prompt + sources' : 'Copy prompt');
   const previewLabel = key === 'instructions' ? 'View instructions' : bundled ? 'View prompt and files' : 'View prompt';
   const preview = `<pre data-prompt-preview="${key}">${escape(promptText(key))}</pre>`;
   return `<section class="prompt-block" aria-label="${title}">
     <div class="prompt-heading"><span>${icon('clipboard-check')}${title}</span>${button('copy-prompt', copyLabel, 'copy', 'small', `data-prompt="${key}"`)}</div>
-    ${key === 'email' ? preview : `<details><summary>${previewLabel}</summary>${preview}</details>`}
+    ${expanded ? preview : `<details><summary>${previewLabel}</summary>${preview}</details>`}
   </section>`;
 }
 function templateBlock() {
@@ -135,6 +136,8 @@ async function copy(text, key, trigger) {
     label.textContent = 'Copied';
     clearTimeout(trigger.restoreLabel);
     trigger.restoreLabel = setTimeout(() => { label.textContent = 'Copy template'; }, 2000);
+  } else if (key === 'email-instruction') {
+    toast('Project instruction copied.');
   } else {
     toast(key === 'instructions' ? 'Instructions copied.' : `Copied. Paste into ${chatName()}.`);
   }
@@ -293,9 +296,12 @@ function clientEmail() {
   const practice = state.mode === 'review';
   return `<section class="review-main">
       <p class="review-intro">${practice ? 'Read the prompt, then compare the sample draft with the updated brief and CRM.' : `After updating the brief, paste this prompt into the same ${chatName()} chat.`}</p>
-      ${promptBlock('email', 'Client email prompt')}
+      ${promptBlock('email', 'Client email prompt', { expanded: true })}
       ${practice ? `<details class="help email-sample"><summary>View sample draft</summary><pre class="email-copy">${escape(sampleEmail())}</pre></details>` : ''}
       <p class="email-close">${icon('flag')}Review the email</p>
+      <h2>Make it reusable</h2>
+      <p class="review-intro">Once you’re satisfied with the format, update the project instructions so future consultants can follow the same process. Replace the rules that require a separate email request.</p>
+      ${promptBlock('email-instruction', 'Project instruction', { expanded: true, label: 'Copy instruction' })}
     </section>`;
 }
 const views = [briefing, reviewSources, setup, review, clientEmail];

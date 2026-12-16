@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { unzipSync } from 'fflate';
 import { sources, emailTemplate, session } from '../src/sources.js';
-import { projectName, briefPath, draftPrompt as makeDraft, emailPrompt, projectFile, instructions } from '../src/lesson.js';
+import { projectName, briefPath, draftPrompt as makeDraft, emailInstruction, emailPrompt, projectFile, instructions } from '../src/lesson.js';
 
 const modulePath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -98,7 +98,7 @@ const checkEmail = async (mode) => {
   assert.ok((await page.locator('.lesson-heading .eyebrow').innerText()).includes('05'));
   assert.equal(await page.locator('[data-prompt-preview="email"]:visible').innerText(), emailPrompt);
   assert.equal(await page.locator('.email-copy:visible').count(), 0);
-  assert.equal(await page.locator('[data-prompt]').count(), 1);
+  assert.equal(await page.locator('[data-prompt]').count(), 2);
   await checkCrmButton();
   if (mode === 'chatgpt' || mode === 'review') {
     await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
@@ -118,7 +118,13 @@ const checkEmail = async (mode) => {
     assert.equal(await page.locator('.email-copy').count(), 0);
   }
   assert.equal(await page.locator('[href^="mailto:"], [href*="meet.example.com"]').count(), 0);
-  assert.equal(await page.locator('.review-main > :last-child').innerText(), 'Review the email');
+  assert.equal(await page.locator('.email-close').innerText(), 'Review the email');
+  assert.equal(await page.locator('.email-close + h2').innerText(), 'Make it reusable');
+  assert.equal(await page.locator('[data-prompt-preview="email-instruction"]:visible').innerText(), emailInstruction);
+  await page.getByRole('button', { name: 'Copy instruction', exact: true }).click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailInstruction);
+  assert.match(emailInstruction, /once I confirm that the first-session brief is accurate.*05-templates.txt.*CRM record.*Never send it automatically\.$/);
+  assert.ok(!instructions.includes(emailInstruction));
   assert.equal(await page.locator('main input[type="checkbox"], .email-checks, [data-action="finish-email"]').count(), 0);
   assert.doesNotMatch(await page.locator('main').innerText(), /Finish session|Session complete|Client and consultant names match the CRM/);
   assert.equal(await page.locator('#progress-label').textContent(), 'Step 5 of 5');
@@ -238,7 +244,7 @@ try {
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('video, [href="#demo"], [data-action="watch"], .demo-preview').count(), 0);
     assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
-    assert.equal(await page.locator('[data-prompt-preview]:visible').count(), route === 'email' ? 1 : 0);
+    assert.equal(await page.locator('[data-prompt-preview]:visible').count(), route === 'email' ? 2 : 0);
     if (route === 'email') assert.equal(await page.locator('[data-prompt-preview="email"]').innerText(), emailPrompt);
     await page.screenshot({ path: `test-results/desktop-${route}.png`, fullPage: true });
   }

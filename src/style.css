@@ -208,7 +208,7 @@ dialog::backdrop { background: #16263a75; }
   .template-block .button svg { width: 15px; height: 15px; }
 }
 @media print { .template-block .button { display: none; } }
-.review-main [data-prompt-preview="email"] { max-width: 80ch; font-size: 15px; line-height: 1.55; }
+.review-main .prompt-block > pre[data-prompt-preview] { max-width: 80ch; font-size: 15px; line-height: 1.55; }
 .email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
 .email-close {
   display: flex;
@@ -225,6 +225,7 @@ dialog::backdrop { background: #16263a75; }
   font-weight: 600;
 }
 .email-close svg { width: 16px; height: 16px; color: var(--blue); }
+.email-close + h2 { margin: 26px 0 6px; }
 .lesson-end { margin: 20px 0 32px; }
 @media (max-width: 700px) {
   .review-detail .text-link { min-height: 32px; }
