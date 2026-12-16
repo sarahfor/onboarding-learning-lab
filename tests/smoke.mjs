@@ -34,16 +34,24 @@ const checkReview = text => {
   assert.doesNotMatch(text, statusFields);
 };
 const routes = ['briefing', 'sources', 'setup', 'review', 'email'];
+const checkCrmButton = async () => {
+  const open = page.getByRole('button', { name: 'Open CRM record', exact: true });
+  assert.equal(await open.count(), 1);
+  assert.equal(await page.locator('main [data-source="crm"]').count(), 1);
+  assert.equal(await page.locator('.crm-card').count(), 0);
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'CRM snapshot' });
+  const record = await dialog.locator('.source-record').innerText();
+  assert.match(record, /Beacon IT Repair[\s\S]*24 November:.*6 employees[\s\S]*30 November:.*corrected.*8 employees/);
+  for (const value of Object.values(session)) assert.ok(record.includes(value));
+  await dialog.getByRole('button', { name: 'Close sources' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+};
 const checkConfirmation = async (mode) => {
   assert.equal(await page.locator('h1').innerText(), 'Check the first-session brief');
   assert.deepEqual(await page.locator('.review-row strong').allTextContents(), sections);
-  assert.match(await page.locator('.crm-card').innerText(), /24 November:.*6 employees[\s\S]*30 November:.*corrected.*8 employees/);
-  assert.deepEqual(await page.locator('.review-row [data-source]').evaluateAll(items => items.map(el => el.dataset.source)), ['crm','questions','index','sop','note']);
-  if (page.viewportSize().width > 1000) {
-    const card = await page.locator('.crm-card').boundingBox();
-    const intro = await page.locator('.review-intro').boundingBox();
-    assert.ok(card.x >= intro.x + intro.width && Math.abs(card.y - intro.y) < 2);
-  }
+  await checkCrmButton();
+  assert.deepEqual(await page.locator('.review-row [data-source]').evaluateAll(items => items.map(el => el.dataset.source)), ['questions','index','sop','note']);
   const copy = page.locator('[data-prompt="revise"]');
   assert.equal(await copy.count(), 0);
   await page.getByRole('radio', { name: '24 November: 6 employees' }).check();
@@ -79,11 +87,10 @@ const checkEmail = async (mode) => {
   await page.locator('.email-template summary').click();
   assert.equal(await page.locator('.email-template pre').innerText(), emailTemplate);
   await page.locator('.email-template summary').click();
-  const details = await page.locator('.crm-card').innerText();
+  await checkCrmButton();
   if (mode === 'chatgpt' || mode === 'review') {
     await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
   }
-  for (const value of Object.values(session)) assert.ok(details.includes(value));
   if (mode === 'review') {
     const body = await page.locator('.email-copy').innerText();
     for (const value of Object.values(session)) assert.ok(body.includes(value));

@@ -199,16 +199,12 @@ function localCopy() {
 function sourceLink(id, label) {
   return `<button class="text-link" data-action="source" data-source="${id}" aria-haspopup="dialog">${icon('arrow-up-right')}${escape(label)}</button>`;
 }
-function crmCard(forEmail = false) {
-  const crm = sources.find(s => s.id === 'crm');
-  const sections = forEmail ? crm.sections.slice(-1) : crm.sections.slice(0, -1);
-  return `<aside class="crm-card ${forEmail ? 'session-card' : 'brief-card'}" aria-label="Check CRM">
-    <div class="crm-header">${icon('file-text')}Check CRM</div>
-    <h3>${crm.heading}</h3>
-    <small>Fictional record · ${crm.version}</small>
-    ${sections.map(([title, items]) => `<div class="${title === 'Company overview' ? 'staffing' : 'record-section'}"><h4>${title}</h4><ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul></div>`).join('')}
-    ${sourceLink('crm', 'Open CRM record')}
-  </aside>`;
+function lessonTitle(step) {
+  const heading = `<h1 tabindex="-1">${stepTitle(step)}</h1>`;
+  if (step.id !== 'review' && step.id !== 'email') return heading;
+  return `<div class="review-heading">${heading}
+    ${button('source', 'Open CRM record', 'arrow-up-right', 'open-crm', 'data-source="crm" aria-haspopup="dialog" aria-controls="source-dialog"')}
+  </div>`;
 }
 function reviewRows() {
   return briefSections.map(([heading, question, id, sample]) => {
@@ -219,7 +215,7 @@ function reviewRows() {
         ${state.mode === 'review' ? `<pre>${escape(sample)}</pre>` : ''}
         <p>${question}</p>
         ${id === 'note' ? sourceLink('sop', 'Onboarding procedure') : ''}
-        ${sourceLink(id, source.title)}
+        ${id === 'crm' ? '' : sourceLink(id, source.title)}
       </div>
     </div>`;
   }).join('');
@@ -246,9 +242,7 @@ function review() {
       </section>
       <div class="actions lesson-end"><a class="button primary" href="#email">Next: ${state.mode === 'review' ? 'Review' : 'Draft'} the email ${icon('arrow-right')}</a></div>`;
   }
-  return `<div class="review-layout">
-    ${crmCard()}
-    <section class="review-main">
+  return `<section class="review-main">
     <p class="review-intro">${state.mode === 'review' ? 'Check each section of the sample brief against its source.' : `Check each section of your ${chatName()} draft against its source.`}</p>
     ${reviewRows()}
     <fieldset class="claim"><legend><strong>Requires Review</strong>Which employee count did the owner confirm?</legend>
@@ -257,7 +251,7 @@ function review() {
     </fieldset>
     <div id="confirmation" aria-live="polite">${reviewAction()}</div>
     ${state.mode === 'review' ? '' : localCopy()}
-    </section></div>`;
+    </section>`;
 }
 function sampleEmail() {
   const values = {
@@ -269,15 +263,13 @@ function sampleEmail() {
 }
 function clientEmail() {
   const practice = state.mode === 'review';
-  return `<div class="review-layout">
-    ${crmCard(true)}
-    <section class="review-main">
+  return `<section class="review-main">
       <p class="review-intro">${practice ? 'Compare the sample email with the updated brief and the CRM.' : `Use the updated brief in the same ${chatName()} chat. Draft only. Do not send.`}</p>
       <details class="help email-template"><summary>05 · Templates: Client email</summary><pre>${escape(emailTemplate)}</pre></details>
       ${!state.briefUpdated ? '<p class="notice"><a href="#review">Check and update the brief</a> before drafting the email.</p>' :
         practice ? `<pre class="email-copy">${escape(sampleEmail())}</pre>` : promptBlock('email', 'Draft the consultation email')}
       <p class="email-close">${icon('flag')}Review the email</p>
-    </section></div>`;
+    </section>`;
 }
 const views = [briefing, reviewSources, setup, review, clientEmail];
 // Keep each path's text in the tab only. Switching paths should never replace someone's draft.
@@ -308,7 +300,7 @@ function render(focus = false) {
   const progressLabel = step.id === 'email' ? `Step ${index + 1} of ${steps.length}` : `${completed.length} of ${steps.length} steps reviewed`;
   document.querySelector('#app').innerHTML = `<header class="app-header"><a class="brand" href="#briefing"><span class="brand-mark">${icon('book-open')}</span><span>Common Ground<small>Onboarding learning lab</small></span></a><div class="header-actions"><span class="duration">15-minute lesson</span><button class="icon-button" title="Print this step" aria-label="Print this step" data-action="print">${icon('printer')}</button>${button('resources', 'Source pack', 'folder-open')}</div></header>
     <div class="app-layout"><aside class="sidebar"><p class="eyebrow">THE LEARNING PATH</p><nav aria-label="Lesson steps">${steps.map((s,i) => `<a href="#${s.id}" aria-label="Step ${i + 1}: ${label(s)}" title="${label(s)}" class="step-link ${i === index ? 'active' : ''}" ${i === index ? 'aria-current="step"' : ''}><span class="step-number">${completed.includes(s.id) ? icon('check') : String(i + 1).padStart(2,'0')}</span><span>${label(s)}<small>${s.time}</small></span></a>`).join('')}</nav><div class="sidebar-bottom"><span id="progress-label">${progressLabel}</span><progress value="${step.id === 'email' ? index + 1 : completed.length}" max="${steps.length}" aria-labelledby="progress-label"></progress><p class="sidebar-case">Practice case<br><strong>Beacon IT Repair</strong><br>2 December 2026</p><button class="text-link muted" data-action="reset">${icon('rotate-ccw')} Reset practice</button></div></aside>
-    <main id="main" tabindex="-1"><div class="lesson-heading"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p><h1 tabindex="-1">${stepTitle(step)}</h1></div>${views[index]()}${index >= 3 ? '' : `<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a></div></div>`}<footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button></footer></main></div>`;
+    <main id="main" tabindex="-1"><div class="lesson-heading"><p class="eyebrow">STEP ${String(index + 1).padStart(2,'0')} <span>/ ${step.time}</span></p>${lessonTitle(step)}</div>${views[index]()}${index >= 3 ? '' : `<div class="step-footer"><label class="completion-check"><input id="complete-step" type="checkbox" ${state.completed.includes(step.id) ? 'checked' : ''}><span>I've worked through this step</span></label><div class="actions">${index > 0 ? `<a class="button secondary" href="#${steps[index-1].id}">${icon('arrow-left')} Back</a>` : ''}<a class="button primary" href="#${steps[index+1].id}">Next: ${label(steps[index+1])} ${icon('arrow-right')}</a></div></div>`}<footer class="page-footer"><button type="button" class="text-link mobile-reset" data-action="reset">${icon('rotate-ccw')} Reset practice</button></footer></main></div>`;
   paintIcons(); updateCount();
   if (focus) { window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('h1').focus({ preventScroll: true }); }
 }
