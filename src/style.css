@@ -169,6 +169,55 @@ dialog::backdrop { background: #16263a75; }
 .source-record li a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .source-record li a:hover { color: var(--ink); }
 .source-record li:has(a) { margin-block: 1px; }
+.source-record { overflow-wrap: anywhere; }
+.source-record pre { margin-top: 8px; }
+.draft-task { margin-top: 22px; }
+.draft-task .prompt-block { margin-top: 12px; }
+.review-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 33%); gap: 36px; align-items: start; padding-bottom: 34px; }
+.review-main { grid-area: 1 / 1; min-width: 0; }
+.review-intro { color: #44546a; margin: 0 0 16px; }
+.review-row { padding: 14px 0 13px; border-top: 1px solid var(--line); }
+.review-row label, .email-checks label { display: flex; align-items: flex-start; gap: 11px; color: var(--ink); cursor: pointer; line-height: 1.45; }
+.review-row input, .email-checks input { margin: 3px 0 0; }
+.review-detail { padding-left: 28px; font-size: 14px; }
+.review-detail p { color: #495d77; margin: 3px 0; line-height: 1.45; }
+.review-detail pre { margin: 7px 0; line-height: 1.55; }
+.review-detail .text-link { font-size: 13px; font-weight: 600; margin-right: 14px; min-height: 25px; }
+.review-detail .text-link svg { width: 14px; height: 14px; }
+.review-main .claim legend { font-size: 15px; }
+.claim legend strong { display: block; font-size: 16px; margin-bottom: 4px; }
+.review-main .choices label { font-size: 14px; cursor: pointer; }
+.review-main .claim-feedback { margin: 0 0 16px; }
+.update-brief .prompt-block { margin-top: 13px; }
+.crm-card { grid-area: 1 / 2; border: 1px solid #cbdafa; border-radius: 7px; position: sticky; top: 18px; padding: 0 20px 14px; color: #3a506d; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.crm-header { display: flex; align-items: center; gap: 9px; background: var(--pale); color: #1846ba; padding: 13px 20px; margin: 0 -20px 16px; border-radius: 6px 6px 0 0; font-weight: 600; }
+.crm-card h3 { margin: 0; }
+.crm-card small { color: var(--muted); font-size: 12px; }
+.crm-card h4 { font-size: 14px; color: var(--ink); margin: 14px 0 4px; }
+.crm-card ul { padding-left: 16px; margin: 0; }
+.crm-card li::marker { color: var(--blue); }
+.crm-card li + li { margin-top: 4px; }
+.crm-card .text-link { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 12px; width: 100%; font-weight: 600; justify-content: center; }
+.button:disabled, .button:disabled:hover { color: #566984; background: #edf1f8; border-color: var(--line); cursor: not-allowed; }
+.email-template { border-top: 1px solid var(--line); margin-bottom: 20px; }
+.email-template summary { color: var(--blue); }
+.email-copy { padding: 16px 20px; margin: 16px 0 24px; border: 1px solid var(--line); border-radius: 6px; }
+.email-checks label { border-top: 1px solid var(--line); padding: 13px 0; font-size: 15px; }
+.lesson-end { margin: 20px 0 32px; }
+@media (max-height: 635px) { .crm-card { position: static; } }
+@media (max-width: 1040px) { .review-layout { gap: 22px; } }
+@media (max-width: 700px) {
+  .review-layout { display: flex; flex-direction: column; gap: 18px; }
+  .review-main, .crm-card { width: 100%; }
+  .crm-card { position: static; padding-bottom: 10px; }
+  .crm-header { margin-bottom: 10px; padding-block: 10px; }
+  .crm-card h4 { margin-top: 9px; }
+  .brief-card .record-section, .brief-card .staffing li:first-child { display: none; }
+  .crm-card .text-link { margin-top: 10px; padding-top: 9px; }
+  .review-detail .text-link { min-height: 32px; }
+  .lesson-end .button { flex: 1 1 160px; }
+}
+@media print { .crm-card { position: static; } .review-layout { display: block; } .review-row { break-inside: avoid; } }
 @media (min-width: 851px) and (max-height: 820px) {
   #source-dialog .dialog-header { padding-block: 12px; }
   #source-dialog .dialog-footer { padding-block: 12px; }

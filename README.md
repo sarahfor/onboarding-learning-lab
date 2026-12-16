@@ -9,11 +9,13 @@ For local practice, open `index.html` directly. It opens the built lesson in `do
 Choose a path on the [learning site](https://sarahfor.github.io/onboarding-learning-lab/):
 
 - [ChatGPT project](https://sarahfor.github.io/onboarding-learning-lab/?path=chatgpt#setup) (default): unzip the source pack, add the five text files to a project and adapt the instructions.
-- [Single ChatGPT chat](https://sarahfor.github.io/onboarding-learning-lab/?path=chat#draft): copy the first prompt with all five fictional sources into a fresh chat. No project or upload needed.
-- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#draft): verify the employee count and apply the correction to a prepared brief.
+- [Single ChatGPT chat](https://sarahfor.github.io/onboarding-learning-lab/?path=chat#setup): copy the first prompt with all five practice sources into a fresh chat. No project or upload needed.
+- [No account](https://sarahfor.github.io/onboarding-learning-lab/?path=review#review): check a prepared brief, verify the employee count and review a sample email.
 - [Optional Codex extension](https://sarahfor.github.io/onboarding-learning-lab/?path=codex#setup): extract the [prepared project](https://sarahfor.github.io/onboarding-learning-lab/downloads/common-ground-codex.zip), read Start Here.txt, and open the folder containing AGENTS.md in Codex.
 
-Separate the client record (01) from the four team files (02–05). Save the reusable instructions in Step 3. In Step 4, generate a brief with both staffing entries under “Requires Review.” Review the client context, four suggested questions, useful links and note requirements. In Step 5, check the original CRM and identify the owner's correction. The activity ends when the brief cites 8 employees, removes the review flag and shows the three resolved checklist items. The site uses the learner's confirmation for external edits and updates the practice sample directly in no-account mode.
+Keep the client record (01) separate from the four team files (02–05). In Step 3, save the reusable instructions, choose a meeting focus and draft the brief. In Step 4, check the client context, suggested questions, useful links and note requirements. Verify the owner's correction to 8 employees, update the dated citation and remove “Requires Review.” The site uses the learner's confirmation for external edits and updates the practice sample directly in no-account mode.
+
+Step 5 uses the client email in 05-templates.txt, alongside the first-session note template. Use the CRM for the fictional names and appointment, and the updated brief for the session overview. Finish by checking the draft. There is no send action.
 
 ## Run and publish
 
@@ -30,8 +32,8 @@ GitHub Pages serves the committed `docs/` directory from `main`. Both dev and bu
 ## Privacy and safety
 
 - No analytics, backend, AI API calls, credentials, or real client records.
-- Only steps 1–4 persist in localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
-- Final-step progress and any pasted or imported text stay in the tab until reset or reload. Downloads are separate copies. No file or chat sync is performed.
+- Only steps 1–3 persist in localStorage. The path is in the URL. The main link and reset always start with a ChatGPT project.
+- Review and email progress and any pasted or imported text stay in the tab until reset or reload. Downloads are separate copies. No file or chat sync is performed.
 - Learners check the brief against the source files themselves.
 - Source files retain the fixed fictional case dates. Useful Resources lists ten public links contributed by consultants across the organization. The brief should use at most two relevant links with the original URLs and a reason for each. The public pack replaces private Drive links with filenames and calls the question document `Session Question Bank` throughout.
 - The source pack excludes facilitator-only answer notes and the archived procedure. The separate self-check explains its own answers after submission.

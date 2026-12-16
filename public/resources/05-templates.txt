@@ -1,7 +1,7 @@
-First-session note | Blank template
-Practice template v2.0 | Effective 20 November 2026
+Templates
+Practice templates v2.1 | 2 December 2026
 
-When to use this note
+First-session note
 - Complete it after the meeting. Do not infer outcomes from intake notes.
 - Due by the end of the next business day. For this exercise, leave the template blank.
 
@@ -20,3 +20,22 @@ Agreed next step
 Sources and privacy
 - Sources used: ___  Sensitive details removed: ___
 - Prepared by: ___
+
+Client email template
+Subject: Upcoming consultation | [Business name]
+
+Hi [Client name],
+
+I’m [Consultant name], your consultant at Common Ground Consulting.
+
+[Session overview]
+
+Date: [Date]
+Time: [Time and time zone] ([Duration])
+Meeting link: [Meeting link]
+
+I look forward to learning more about your business.
+
+Best,
+[Consultant name]
+Common Ground Consulting

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { strToU8, zipSync } from 'fflate';
 import { sources } from '../src/sources.js';
-import { briefPath, draftPrompt, instructions, opener, projectFile, projectName, revisionPrompt } from '../src/lesson.js';
+import { briefPath, draftPrompt, emailPrompt, instructions, projectFile, projectName, revisionPrompt } from '../src/lesson.js';
 
 const files = {};
 function add(relativePath, content) {
@@ -29,12 +29,12 @@ ${locations.join('\n')}
 
 ## Working agreement
 
-- Keep the first reply brief. Do not write any file on that turn. Do not offer to install software or request access to other systems.
+- Do not offer to install software or request access to other systems.
 - The learner chooses the focus. Use that choice to adapt the questions, not to invent a diagnosis or a decision the client made.
 - For policy, use the current procedure and its effective date. For client facts, check the owner's dated CRM correction. Never infer meeting outcomes or complete the post-session note.
 - Only write to "${briefPath}", after the learner explicitly requests a draft or revision. Use the template headings where applicable. Remove placeholders. Show the brief in chat. A request for a draft is not confirmation of the headcount. If the file already contains work, ask before replacing it unless the learner has requested a revision of that work.
 - If you cannot save the file, say so and give the learner the draft in chat. Do not claim a successful write without checking it.
-- Keep first-draft questions in chat, outside the saved brief. Once the learner confirms the correction, end both the written brief and the response with the three checklist items above. Never edit the sources, this file or the start guide.`);
+- Keep first-draft questions in chat, outside the saved brief. Once the learner confirms the correction, end both the written brief and that response with the three checklist items above. Draft a client email only if separately requested, in chat only. Never edit the sources, this file or the start guide.`);
 
 add(briefPath, `# First-session brief
 
@@ -64,19 +64,21 @@ Your goal: test whether reusable onboarding instructions help a new consultant p
 
 1. Open the extracted "${projectName}" folder in Codex. Select the folder that contains AGENTS.md, not a subfolder. Start a new local chat there. Codex access is required; the ZIP contains instructions and practice files, not an app. No scripts, live connections or credentials are needed.
 
-2. Send this message and wait for a question:
-
-${opener}
-
-3. Choose your focus. Adapt the first sentence below if you prefer the intake checklist. Send it in the same chat:
+2. Choose your focus. Adapt the first sentence below if you prefer the intake checklist. Send this prompt:
 
 ${draftPrompt('codex', 'intake')}
 
-4. Open the brief and the CRM snapshot. Review each section. What would you change? Compare both staffing entries under "Requires Review". Which entry explicitly corrects the other? Check that no count appears as fact yet.
+3. Check the client goal, four suggested questions, useful links and first-note deadline. Compare both staffing entries under "Requires Review" with the CRM. Which entry explicitly corrects the other? Check that no count appears as fact yet.
 
-5. Only after checking the source, send this confirmation in the same chat if it matches your finding:
+4. Only after checking the source, send this confirmation in the same chat if it matches your finding:
 
-${revisionPrompt('codex')}`);
+${revisionPrompt('codex')}
+
+5. Once the brief is updated, ask for the client email in the same chat:
+
+${emailPrompt}
+
+Review the names, session overview, appointment details and link against the CRM. Check that internal notes are excluded. Stop at the reviewed draft.`);
 
 const output = new URL('../public/downloads/', import.meta.url);
 await mkdir(output, { recursive: true });

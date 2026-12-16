@@ -1,3 +1,29 @@
+export const session = {
+  client: 'Jordan Ellis',
+  consultant: 'Alex Morgan',
+  date: '3 December 2026',
+  time: '10:00 a.m. ET',
+  duration: '45 minutes',
+  link: 'https://meet.example.com/beacon-consultation',
+};
+export const emailTemplate = `Subject: Upcoming consultation | [Business name]
+
+Hi [Client name],
+
+I’m [Consultant name], your consultant at Common Ground Consulting.
+
+[Session overview]
+
+Date: [Date]
+Time: [Time and time zone] ([Duration])
+Meeting link: [Meeting link]
+
+I look forward to learning more about your business.
+
+Best,
+[Consultant name]
+Common Ground Consulting`;
+
 const crmSections = [
   ['Meeting objective', [
     'Improve the handoff between the front desk and technicians.',
@@ -13,6 +39,12 @@ const crmSections = [
   ]],
   ['Owner’s request', [
     'The owner wants a standardized intake checklist.',
+  ]],
+  ['First consultation (fictional)', [
+    `Client: ${session.client}`,
+    `Consultant: ${session.consultant}`,
+    `${session.date}, ${session.time} (${session.duration})`,
+    `Meeting link: ${session.link}`,
   ]],
 ];
 
@@ -127,14 +159,15 @@ const files = [
   },
   {
     id: 'note',
-    file: '05-session-note-template.txt',
-    title: 'First-session note',
-    category: 'After the meeting',
-    version: 'v2.0 · 20 Nov 2026',
-    heading: 'First-session note | Blank template',
-    record: 'Practice template v2.0 | Effective 20 November 2026',
+    file: '05-templates.txt',
+    title: 'Templates',
+    category: 'Client communications and meeting notes',
+    version: 'First-session note and client email',
+    heading: 'Templates',
+    record: 'Practice templates v2.1 | 2 December 2026',
+    emailTemplate,
     sections: [
-      ['When to use this note', [
+      ['First-session note', [
         'Complete it after the meeting. Do not infer outcomes from intake notes.',
         'Due by the end of the next business day. For this exercise, leave the template blank.',
       ]],
@@ -169,5 +202,6 @@ export const sources = files.map(source => ({
     source.heading + '\n' + source.record,
     ...(source.introduction ? [source.introduction] : []),
     ...source.sections.map(([heading, items]) => [heading, ...items.map(sourceBullet)].join('\n')),
+    ...(source.emailTemplate ? ['Client email template\n' + source.emailTemplate] : []),
   ].join('\n\n'),
 }));

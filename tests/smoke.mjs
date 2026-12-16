@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { unzipSync } from 'fflate';
-import { sources } from '../src/sources.js';
-import { projectName, briefPath, opener, projectFile, instructions } from '../src/lesson.js';
+import { sources, emailTemplate, session } from '../src/sources.js';
+import { projectName, briefPath, draftPrompt as makeDraft, emailPrompt, projectFile, instructions } from '../src/lesson.js';
 
 const modulePath = process.env.PLAYWRIGHT_MODULE;
 const { chromium } = await import(modulePath ? pathToFileURL(modulePath).href : 'playwright');
@@ -16,14 +16,16 @@ const checkNoPicker = async tab => assert.equal(await tab.locator('#practice-pat
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-const statusFields = /manager review|human review outstanding|approved resources|review status|draft status|approved for client use|client access|meeting (link|access)|missing link|confirm(s)? access/i;
+const statusFields = /manager review|human review outstanding|approved resources|review status|draft status|approved for client use|client access|meeting access|missing link|confirm(s)? access/i;
 const finalItems = ['Employee count verified', 'Client overview provided', 'Relevant questions and resources provided'];
 const endText = 'Checklist\n' + finalItems.map(item => '- ' + item + ': Resolved').join('\n');
-const checkEnd = async () => {
+const checkBrief = async () => {
   assert.deepEqual(await page.locator('.checklist dt').allTextContents(), finalItems);
   assert.deepEqual(await page.locator('.checklist dd').allTextContents(), Array(3).fill('Resolved'));
   assert.equal(await page.locator('#complete-step, #evidence-form, .quiz, #review-notes, #confirmation, [data-action="finish"], .step-footer').count(), 0);
   assert.doesNotMatch(await page.locator('main').innerText(), statusFields);
+  assert.equal(await page.locator('.lesson-end [href="#email"]').count(), 1);
+  assert.notEqual(await page.locator('#progress-label').textContent(), 'Activity complete');
 };
 const sections = ['Client Context', 'Suggested Questions', 'Useful Resources', 'First-Session Note'];
 const checkReview = text => {
@@ -31,14 +33,26 @@ const checkReview = text => {
   assert.match(text, /Wait for my confirmation/);
   assert.doesNotMatch(text, statusFields);
 };
-const routes = ['briefing', 'sources', 'setup', 'draft', 'review'];
+const routes = ['briefing', 'sources', 'setup', 'review', 'email'];
 const checkConfirmation = async (mode) => {
+  assert.equal(await page.locator('h1').innerText(), 'Check the first-session brief');
+  assert.deepEqual(await page.locator('.review-row strong').allTextContents(), sections);
+  assert.match(await page.locator('.crm-card').innerText(), /24 November:.*6 employees[\s\S]*30 November:.*corrected.*8 employees/);
+  assert.deepEqual(await page.locator('.review-row [data-source]').evaluateAll(items => items.map(el => el.dataset.source)), ['crm','questions','index','sop','note']);
+  if (page.viewportSize().width > 1000) {
+    const card = await page.locator('.crm-card').boundingBox();
+    const intro = await page.locator('.review-intro').boundingBox();
+    assert.ok(card.x >= intro.x + intro.width && Math.abs(card.y - intro.y) < 2);
+  }
   const copy = page.locator('[data-prompt="revise"]');
   assert.equal(await copy.count(), 0);
   await page.getByRole('radio', { name: '24 November: 6 employees' }).check();
   assert.match(await page.locator('#confirmation').innerText(), /first report/);
   assert.equal(await copy.count(), 0);
   await page.getByRole('radio', { name: '30 November: 8 employees' }).check();
+  assert.ok(await page.locator('[data-action="finish"]').isDisabled());
+  for (const box of await page.locator('[name="sectionChecks"]').all()) await box.check();
+  assert.ok(await page.locator('[data-action="finish"]').isEnabled());
   if (mode === 'review') {
     assert.equal(await page.locator('[data-action="finish"]').innerText(), 'Update the brief');
     assert.equal(await copy.count(), 0);
@@ -55,8 +69,42 @@ const checkConfirmation = async (mode) => {
   assert.equal(await page.locator('[data-prompt-preview="revise"]').textContent(), prompt);
   assert.equal(await page.locator('.checklist').count(), 0);
   await page.locator('[data-action="finish"]').click();
-  await checkEnd();
+  await checkBrief();
   return prompt;
+};
+const checkEmail = async (mode) => {
+  await page.locator('.lesson-end [href="#email"]').click();
+  await page.locator('.step-link[href="#email"].active').waitFor();
+  assert.ok((await page.locator('.lesson-heading .eyebrow').innerText()).includes('05'));
+  await page.locator('.email-template summary').click();
+  assert.equal(await page.locator('.email-template pre').innerText(), emailTemplate);
+  await page.locator('.email-template summary').click();
+  const details = await page.locator('.crm-card').innerText();
+  if (mode === 'chatgpt' || mode === 'review') {
+    await page.screenshot({ path: `test-results/email-${mode}-${page.viewportSize().width}.png`, fullPage: true });
+  }
+  for (const value of Object.values(session)) assert.ok(details.includes(value));
+  if (mode === 'review') {
+    const body = await page.locator('.email-copy').innerText();
+    for (const value of Object.values(session)) assert.ok(body.includes(value));
+    assert.match(body, /repair ticket[\s\S]*intake checklist/);
+    assert.doesNotMatch(body, /\[|\]|employee|internal|Requires Review|\.txt|undefined/);
+    assert.equal(await page.locator('[data-prompt]').count(), 0);
+  } else {
+    await page.locator('[data-prompt="email"]').click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), emailPrompt);
+    assert.match(emailPrompt, /05-templates.txt.*01-crm-snapshot.txt.*Do not send/);
+  }
+  assert.equal(await page.locator('[href^="mailto:"], [href*="meet.example.com"]').count(), 0);
+  const finish = page.locator('[data-action="finish-email"]');
+  assert.ok(await finish.isDisabled());
+  for (const box of await page.locator('[name="emailChecks"]').all()) await box.check();
+  await checkOverflow();
+  await finish.click();
+  assert.match(await page.locator('main').innerText(), /Session complete[\s\S]*Nothing was sent/);
+  assert.equal(await page.locator('#progress-label').innerText(), 'Activity complete');
+  assert.equal(await page.locator('progress').getAttribute('value'), '5');
+  await checkOverflow();
 };
 const checkOverflow = async () => {
   await checkNoPicker(page);
@@ -102,7 +150,7 @@ try {
   assert.equal(await page.locator('h1').innerText(), 'Review the sources');
   const orderedFiles = [
     '01-crm-snapshot.txt', '02-resource-index.txt', '03-session-question-bank.txt',
-    '04-onboarding-sop.txt', '05-session-note-template.txt',
+    '04-onboarding-sop.txt', '05-templates.txt',
   ];
   assert.deepEqual(sources.map(s => s.file), orderedFiles);
   assert.deepEqual(await page.locator('.source-row').evaluateAll(rows =>
@@ -112,7 +160,14 @@ try {
     await page.locator(`.source-row[data-source="${source.id}"]`).click();
     const record = page.locator('#source-dialog[open] .source-record');
     await record.waitFor();
-    assert.deepEqual(await record.locator('h4').allTextContents(), source.sections.map(([heading]) => heading));
+    const headings = source.sections.map(([heading]) => heading);
+    if (source.id === 'note') {
+      assert.equal(source.title, 'Templates');
+      headings.push('Client email template');
+      assert.equal(await record.locator('pre').innerText(), emailTemplate);
+      assert.ok(source.content.includes(emailTemplate));
+    }
+    assert.deepEqual(await record.locator('h4').allTextContents(), headings);
     const items = source.sections.flatMap(([, list]) => list);
     assert.deepEqual(await record.getByRole('listitem').allTextContents(),
       items.map(item => typeof item === 'string' ? item : `${item.name}: ${item.description}`));
@@ -137,14 +192,14 @@ try {
   assert.match(instructions, /only the assigned client's CRM snapshot for client facts/);
   assert.match(instructions, /Requires Review.*until I verify the correction/);
   assert.doesNotMatch(instructions, /November|8 employees|Beacon/);
-  assert.match(opener, /two employee counts with their dates/);
+  assert.match(instructions, /client email template in 05-templates.txt/);
   checkReview(instructions);
   assert.match(instructions, /Useful Resources.*up to two resources.*original URL.*explain.*If none fit/);
   assert.ok(instructions.endsWith(endText));
   await page.goBack();
   await page.getByRole('button', { name: 'Practice without an account' }).click();
   assert.equal(new URL(page.url()).searchParams.get('path'), 'review');
-  await page.getByRole('link', { name: 'Check the employee count' }).click();
+  assert.equal(new URL(page.url()).hash, '#review');
   await page.getByRole('button', { name: 'Open CRM record' }).click();
   const crm = page.locator('.source-content .source-record');
   const bullets = await crm.getByRole('listitem').allTextContents();
@@ -173,6 +228,9 @@ try {
   await page.waitForURL(url => url.hash === '#review');
   await page.locator('.step-link[href="#review"].active').waitFor();
   assert.equal(await page.locator('.step-footer .primary').count(), 0);
+  assert.equal(await page.locator('a[href="#draft"]').count(), 0);
+  await page.goto(`${base}#draft`);
+  await page.waitForURL(url => url.hash === '#setup');
   await page.locator('a.step-link[href="#briefing"]').click();
   await page.waitForURL(url => url.hash === '#briefing');
   await page.goto(`${base}?path=codex#setup`);
@@ -186,7 +244,8 @@ try {
   const read = file => new TextDecoder().decode(files[`${projectName}/${file}`]);
   assert.equal(Object.keys(files).length, 8);
   assert.ok(read('AGENTS.md').includes(instructions));
-  assert.ok(read('Start Here.txt').includes(opener));
+  assert.ok(read('Start Here.txt').includes(makeDraft('codex','intake')));
+  assert.ok(read('Start Here.txt').includes(emailPrompt));
   assert.match(read(briefPath), /## Requires Review/);
   assert.doesNotMatch(read('Start Here.txt'), /Step 6/i);
   for (const heading of sections) assert.ok(read(briefPath).includes('## ' + heading));
@@ -225,28 +284,26 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#source-dialog').evaluate(d => d.open), false);
 
-  await page.locator('a[href="#draft"].step-link').click();
-  await page.locator('[data-prompt="opener"]').click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), opener);
+  assert.equal(await page.locator('[data-prompt="opener"]').count(), 0);
   await page.locator('[data-prompt="draft"]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /project chat/);
   await page.locator('a.step-link[href="#review"]').click();
   await checkConfirmation('chatgpt');
   await page.screenshot({ path: 'test-results/confirmed.png', fullPage: true });
+  await checkEmail('chatgpt');
   await page.locator('a.step-link[href="#setup"]').click();
   await page.locator('[data-mode="chat"]').click();
-  await page.getByRole('link', { name: 'Go to the first prompt' }).click();
-  await page.locator('[data-prompt="opener"]').click();
-  const starter = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(starter.startsWith(instructions) && starter.endsWith(opener));
-  for (const source of sources) assert.ok(starter.includes(source.content.trim()));
   await page.locator('[data-prompt="draft"]').click();
-  const plainChat = await page.evaluate(() => navigator.clipboard.readText());
+  const starter = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(starter.startsWith(instructions) && starter.endsWith(makeDraft('chat','intake')));
+  for (const source of sources) assert.ok(starter.includes(source.content.trim()));
+  const plainChat = starter;
   assert.doesNotMatch(plainChat, /project chat|Working Documents/i);
   checkReview(plainChat);
   assert.match(plainChat, /Keep both dated employee counts only under "Requires Review"/);
   await page.locator('a.step-link[href="#review"]').click();
   await checkConfirmation('chat');
+  await checkEmail('chat');
   await page.goto(`${base}?path=codex#draft`);
   await page.locator('[data-focus="checklist"]').click();
   await page.locator('[data-prompt="draft"]').click();
@@ -276,14 +333,15 @@ try {
   assert.doesNotMatch(revision, /Use 8 staff/);
   await page.locator('a.step-link[href="#briefing"]').click();
   await page.locator('[data-mode="review"]').click();
-  assert.match(await page.locator('.prompt-block pre').innerText(), /Requires Review/);
+  assert.match(await page.locator('.claim').innerText(), /Requires Review/);
   assert.equal(await page.locator('[data-prompt]').count(), 0);
   await page.goBack();
   await page.locator('.step-link[href="#briefing"].active').waitFor();
   await page.goBack();
   await page.locator('.step-link[href="#review"].active').waitFor();
   assert.equal(await page.locator('#draft-text').inputValue(), loaded);
-  await checkEnd();
+  await checkBrief();
+  await checkEmail('codex');
   await page.locator('a.step-link[href="#setup"]').click();
   await page.locator('[data-mode="chatgpt"]').click();
   await page.locator('[data-prompt="instructions"]').click();
@@ -297,21 +355,19 @@ try {
   await page.reload();
   assert.equal(new URL(page.url()).searchParams.get('path'), 'review');
   assert.equal(await page.locator('#complete-step').isChecked(), true);
-  await page.locator('a.step-link[href="#draft"]').click();
-  const practice = await page.locator('.prompt-block pre').innerText();
-  await page.getByRole('link', { name: 'Check the employee count' }).click();
+  await page.locator('a.step-link[href="#review"]').click();
   await page.waitForURL(url => url.hash === '#review');
+  const practice = (await page.locator('.review-row').evaluateAll(rows => rows.map(row => row.querySelector('strong').innerText + '\n' + row.querySelector('pre').innerText))).join('\n\n');
   assert.doesNotMatch(practice, statusFields);
   for (const heading of sections) assert.ok(practice.split('\n').includes(heading));
-  assert.match(practice, /Requires Review[\s\S]*6 employees on 24 November and 8 on 30 November/);
-  assert.doesNotMatch(practice.split('Requires Review')[0], /six employees|eight employees|\d employees/);
+  assert.doesNotMatch(practice, /six employees|eight employees|\d employees/);
   await checkConfirmation('review');
   await page.locator('[data-action="finish"]').click();
-  await checkEnd();
+  await checkBrief();
   const updated = await page.locator('.prompt-block pre').innerText();
   assert.match(updated, /Client Context\nBeacon IT Repair has 8 employees .*30 November, 01-crm-snapshot.txt/);
   assert.doesNotMatch(updated, /Requires Review|6 employees/);
-  assert.ok(updated.includes(practice.slice(practice.indexOf('Suggested Questions'), practice.indexOf('Requires Review'))));
+  assert.ok(updated.includes(practice.slice(practice.indexOf('Suggested Questions'))));
   await page.screenshot({ path: 'test-results/review-feedback.png', fullPage: true });
   const draftDownload = page.waitForEvent('download');
   await page.locator('[data-action="export-work"]').click();
@@ -324,7 +380,8 @@ try {
 
   await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#cancel-reset').click();
-  await checkEnd();
+  await checkBrief();
+  await checkEmail('review');
   await page.locator('.sidebar [data-action="reset"]').click();
   await page.locator('#confirm-reset').click();
   await page.waitForURL(url => url.hash === '' || url.hash === '#briefing');
@@ -359,21 +416,21 @@ try {
       codex: 'Open the project in Codex',
     }[mode]);
     assert.equal(await page.locator('#manager-rule, .manager-guidance, textarea[placeholder="Example: Flag missing links."]').count(), 0);
-    for (const route of ['setup','draft','review']) {
+    for (const route of ['setup','email','review']) {
       await page.locator(`.step-link[href="#${route}"]`).click();
       await page.locator(`.step-link[href="#${route}"].active`).waitFor();
       assert.doesNotMatch(await page.locator('main').innerText(), /\bpairs?\b|partner [ab]\b|swap roles/i);
       await checkOverflow();
     }
-    await page.getByRole('radio', { name: '30 November: 8 employees' }).check();
-    await checkOverflow();
-    await page.locator('[data-action="finish"]').click();
-    await checkEnd();
+    await checkConfirmation(mode);
+    if (mode === 'review') await page.locator('[data-action="finish"]').click();
+    await checkBrief();
+    await checkEmail(mode);
     await checkOverflow();
     if (mode === 'chatgpt') await page.screenshot({ path: 'test-results/mobile-finished.png', fullPage: true });
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: five steps, four paths, desktop/mobile, prompts, ZIP, sources, import, confirmed count, final checklist, exports, progress, reset and privacy.');
+  console.log('PASS: five steps, four paths, desktop/mobile, prompts, ZIP, templates, import, section checks, CRM correction, brief, email review, exports, progress, reset and privacy.');
 } finally {
   await browser.close();
 }

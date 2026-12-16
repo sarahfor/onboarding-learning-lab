@@ -20,11 +20,13 @@ const reviewRequest = 'After the first draft only, ask me in chat to review Clie
 
 export const instructions = `Help a new consultant prepare for a first meeting. Use only the assigned client's CRM snapshot for client facts. Use the other four files for guidance. If a required file is missing, stop and ask for it.
 
-Ask me to choose the meeting focus before drafting. Write a one-page brief under 250 words. Use these headings:
+If I request a client email after verifying the brief, use the client email template in 05-templates.txt and the CRM appointment details. Draft in chat only. Omit internal notes, staffing history, citations and review steps. Never send or schedule anything.
+
+For a brief, use my chosen focus. Ask me to choose one only if I have not provided it. Write a one-page brief under 250 words. Use these headings:
 - Client Context: Summarize the client’s goal, challenge and confirmed facts.
 - Suggested Questions: Adapt four questions from the Session Question Bank. Keep their category labels.
 - Useful Resources: Choose up to two resources from the team’s list that address a stated need. Give the original URL and explain why each fits. If none fit, omit the links. Do not recommend financial products or give individualized tax advice.
-- First-Session Note: Use the procedure and note template to list what to record and when it is due. Do not invent meeting outcomes.
+- First-Session Note: Use the procedure and first-session note in 05-templates.txt to list what to record and when it is due. Do not invent meeting outcomes.
 - Requires Review (first draft only): Show only the conflicting employee counts, their dates and the CRM filename. Keep the count out of Client Context until I verify the correction. Do not add other review items.
 
 Cite filenames and dates or versions. Use headings and bullets. Never invent facts, links or procedures, edit sources or take external actions.
@@ -33,13 +35,13 @@ ${reviewRequest}
 
 Check my answer against the owner’s explicit correction, not just the newer date. If it does not match, ask me to recheck the CRM. Once confirmed, add the count and dated citation to Client Context, remove Requires Review and keep the rest of the brief intact. ${finish}`;
 
-export const opener = `I'm preparing for my first meeting with Beacon IT Repair. Use the five practice files. Under "Requires Review", show only the two employee counts with their dates and CRM filename. Ask me to choose between missing ticket details and the intake checklist, then wait before drafting.`;
+export const emailPrompt = `Use the updated Beacon IT Repair brief and the client email template in 05-templates.txt to draft a consultation confirmation. Use 01-crm-snapshot.txt for the client and consultant names, date, time, time zone, duration and exact meeting link. Introduce the consultant and briefly explain what we’ll cover. Keep the tone warm and professional. Omit employee counts, internal notes, sources and review history. Show only the draft in this chat for my review. Do not send it or change any files.`;
 
 export function draftPrompt(mode, focus) {
   const destination = mode === 'codex'
     ? `Use the blank template in "${briefPath}". Save the draft there and show it in this chat. Leave the source files unchanged.`
     : mode === 'chat' ? 'Show the draft here in this chat.' : 'Show the draft here in our project chat.';
-  return `Focus on ${focus === 'checklist' ? 'the intake checklist' : focuses[focus].toLowerCase()}. Draft Beacon IT Repair's first-session brief under 250 words. Keep both dated employee counts only under "Requires Review" until I confirm the correction. Include up to two relevant links from Useful Resources with their original URLs and why they fit. Use bullets. ${reviewRequest}
+  return `Focus on ${focus === 'checklist' ? 'the intake checklist' : focuses[focus].toLowerCase()}. Use the five practice files to draft Beacon IT Repair's first-session brief under 250 words. Keep both dated employee counts only under "Requires Review" until I confirm the correction. Cite the CRM filename. Include up to two relevant links from Useful Resources with their original URLs and why they fit. Use bullets. ${reviewRequest}
 
 ${destination}`;
 }
